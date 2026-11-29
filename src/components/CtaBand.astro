@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+import { url, t, ui } from '../i18n.js';
+interface Props { lang: 'ar' | 'en'; }
+const { lang } = Astro.props;
+---
+<section class="section surface-navy cta-band">
+  <span class="bg-word" aria-hidden="true">RFQ</span>
+  <div class="wrap">
+    <p class="eyebrow">{lang === 'ar' ? 'طلب عرض سعر' : 'Request for quotation'}</p>
+    <h2 class="reveal-words mt-s">{lang === 'ar' ? 'حدّد منتجك وكميتك وموقع مشروعك — في دقيقتين.' : 'Product, quantity, site — in two minutes.'}</h2>
+    <p class="lead mt-m fade-up" style="max-inline-size:56ch">{lang === 'ar' ? 'نموذج مرحلي يختار المصنع الأقرب لمدينتك ويجمع كل ما يحتاجه فريق المبيعات لإعداد عرض دقيق.' : 'A step-by-step form that suggests the nearest plant to your city and gathers everything sales needs for an accurate offer.'}</p>
+    <div class="flex mt-m">
+      <a class="btn btn--red magnetic" href={url(lang, '/quote/')}>{t(ui.nav.quote, lang)} <Icon name="arrow" class="arrow" /></a>
+      <a class="btn btn--ghost" href="tel:+966573797615"><Icon name="phone" class="arrow" /> <span class="ltr">+966 57 379 7615</span></a>
+    </div>
+  </div>
+</section>

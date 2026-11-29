@@ -1,0 +1,102 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Img from '../../../components/Img.astro';
+import Icon from '../../../components/Icon.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { langPaths, t, url, ui } from '../../../i18n.js';
+import { company } from '../../../data/content.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+---
+<Base lang={lang} path="/about/" title={t(ui.nav.about, lang)} description={t(company.intro, lang).slice(0, 155)}>
+  <PageHero lang={lang} image="fleet" eyebrow={ar ? 'شركة سعودية منذ 1976' : 'A Saudi company since 1976'} title={ar ? 'شريك صناعي موثوق في مواد البناء.' : 'A trusted industrial partner in building materials.'} lead={t(company.intro, lang)} crumbs={[[url(lang, '/about/'), t(ui.nav.about, lang)]]} />
+
+  <section class="section surface-concrete">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">{ar ? 'التأسيس والملكية' : 'Foundation & ownership'}</p>
+        <h2 class="reveal-words" style="font-size:var(--fs-h3)">{ar ? 'أكثر من أربعة عقود في المنتجات الأسمنتية.' : 'More than four decades in cement products.'}</h2>
+        <p class="lead fade-up">{ar ? 'تأسست الشركة عام 1976م، ويمتلك المجموعة الشيخ إبراهيم بن محمد المهيلب وأبناؤه. امتلكنا خلال هذه العقود خبرة كبيرة وحظينا بموظفين أكفاء وشاركنا في معظم المشاريع على مستوى المملكة، أبرزها مشاريع نيوم حيث تمتلك المجموعة مصانع بمنطقة نيوم شاركت من خلالها في أعمال البنية التحتية، توافقًا مع رؤية المملكة 2030 لمشروع ذا لاين.' : 'The company was founded in 1976 and is owned by Sheikh Ibrahim bin Mohammed Al-Muhaylib and his sons. Over these decades we gained deep experience, built a competent workforce and took part in projects across the Kingdom — most notably NEOM, where the group owns plants through which it participated in infrastructure works, in line with Vision 2030 for THE LINE.'}</p>
+        <p class="fade-up dim">{ar ? 'تضم المجموعة فريق عمل لأكثر من 2000 موظف مؤهلين علميًا ويتمتعون بخبرة كبيرة في مجال المنتجات الأسمنتية، ما يمكّنها من تلبية طلبات العملاء بدقة وسرعة وجودة.' : 'The group employs more than 2,000 qualified staff with extensive experience in cement products, enabling it to meet client requests accurately, quickly and to a high standard.'}</p>
+        <p class="credit">{t(ui.source, lang)}: almuhailibgroup.com.sa · {ar ? 'الملف التعريفي' : 'Company profile'}</p>
+      </div>
+      <figure class="media-frame">
+        <div class="parallax img-reveal" data-parallax style="aspect-ratio: 4/3"><Img k="neom-piling" lang={lang} sizes="(min-width:900px) 55vw, 92vw" /></div>
+        <figcaption class="credit">{t(ui.official, lang)} — {ar ? 'أعمال الخوازيق في ذا لاين' : 'THE LINE piling works'}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section surface-ink blueprint">
+    <div class="wrap">
+      <div class="grid-12" style="row-gap:var(--s-7)">
+        <div style="grid-column: 1 / -1" class="head-row"><div><p class="eyebrow">{ar ? 'الرؤية والرسالة' : 'Vision & mission'}</p><h2 class="reveal-words mt-s">{ar ? 'نبني بثبات… ونُنجز بثقة.' : 'Build steadily. Deliver with confidence.'}</h2></div></div>
+        <div style="grid-column: span 12" class="split">
+          <div class="stack">
+            <h3 style="font-size:var(--fs-h4)">{ar ? 'الرؤية' : 'Vision'}</h3>
+            <p class="lead">{t(company.vision, lang)}</p>
+            <p class="dim">{t(company.vision2, lang)}</p>
+          </div>
+          <div class="stack">
+            <h3 style="font-size:var(--fs-h4)">{ar ? 'الرسالة' : 'Mission'}</h3>
+            <p class="lead">{t(company.mission, lang)}</p>
+            <ul class="ticks">{company.missionPoints.map((m) => <li>{t(m, lang)}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-ink2">
+    <div class="wrap">
+      <div class="head-row"><div><p class="eyebrow">{ar ? 'التوجه الاستراتيجي' : 'Strategic direction'}</p><h2 class="reveal-words mt-s">{ar ? 'أربعة محاور.' : 'Four pillars.'}</h2></div></div>
+      <div class="pillars">
+        {company.pillars.map((p) => <div class="pillar fade-up"><span class="n">{p.n}</span><h3>{t(p.t, lang)}</h3><p>{t(p.d, lang)}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-paper">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">{ar ? 'كلمة رئيس مجلس الإدارة' : 'Chairman’s message'}</p>
+        <p class="mt-m" style="font-weight:600;font-size:var(--fs-h4)">{t(company.chairman.name, lang)}</p>
+        <p class="dim">{t(company.chairman.role, lang)}</p>
+      </div>
+      <div class="stack">
+        <p class="quote-block fade-up">{t(company.chairman.quote, lang)}</p>
+        <p class="lead fade-up">{t(company.chairman.closing, lang)}</p>
+        <p class="credit">{t(ui.source, lang)}: mgcgroup-sa.com</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-ink">
+    <div class="wrap">
+      <div class="head-row"><div><p class="eyebrow">{ar ? 'قيمنا الأساسية' : 'Core values'}</p><h2 class="reveal-words mt-s">{ar ? 'ما لا نتنازل عنه.' : 'What we do not compromise on.'}</h2></div></div>
+      <div class="pillars" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))">
+        {company.values.map((v, i) => <div class="pillar fade-up"><span class="n">{String(i + 1).padStart(2, '0')}</span><h3>{t(v.t, lang)}</h3><p>{t(v.d, lang)}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-concrete">
+    <div class="wrap split">
+      <figure class="media-frame"><div class="parallax img-reveal" data-parallax style="aspect-ratio:1"><Img k="lab" lang={lang} sizes="(min-width:900px) 40vw, 92vw" /></div><figcaption class="credit">{t(ui.official, lang)}</figcaption></figure>
+      <div class="stack">
+        <p class="eyebrow">{ar ? 'ضمان الجودة' : 'Quality assurance'}</p>
+        <h2 class="reveal-words" style="font-size:var(--fs-h3)">{ar ? 'مختبر في كل مصنع.' : 'A lab in every plant.'}</h2>
+        <p class="lead fade-up">{t(company.qualityText, lang)}</p>
+        <a class="btn magnetic" style="--bg:var(--ink);--fg:var(--paper)" href={url(lang, '/quality/')}>{t(ui.nav.quality, lang)} <Icon name="arrow" class="arrow" /></a>
+        <hr style="border:0;border-block-start:1px solid var(--hair);margin-block:var(--s-6)" />
+        <p class="eyebrow">{ar ? 'المسؤولية المجتمعية' : 'Social responsibility'}</p>
+        <p class="dim">{ar ? 'من الركائز الاستراتيجية للشركة حماية البيئة والمحافظة على السلامة، وللشركة مبادرات تهدف إلى التنمية المستدامة في عدة مجالات:' : 'Protecting the environment and maintaining safety are strategic pillars; the company runs sustainable-development initiatives in several fields:'}</p>
+        <ul class="ticks">{company.csr.map((c) => <li>{t(c, lang)}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>

@@ -1,0 +1,22 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>مجموعة المهيلب — نموذج تصميم مقترح | Al-Muhaylib Group — design proposal</title>
+    <meta http-equiv="refresh" content={`0; url=${base}/ar/`} />
+    <link rel="icon" type="image/png" href={`${base}/favicon.png`} />
+    <script is:inline define:vars={{ base }}>
+      var pref = (navigator.languages || [navigator.language || 'ar']).join(',');
+      location.replace(base + (/^ar|,ar/.test(pref) || !/en/.test(pref) ? '/ar/' : '/en/'));
+    </script>
+    <style>body{background:#0b0e11;color:#f3f1ec;font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#fff}</style>
+  </head>
+  <body>
+    <p><a href={`${base}/ar/`}>العربية</a> · <a href={`${base}/en/`}>English</a></p>
+  </body>
+</html>

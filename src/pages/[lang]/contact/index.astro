@@ -1,0 +1,102 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+import { langPaths, t, url, ui } from '../../../i18n.js';
+import { company } from '../../../data/content.js';
+import { headOffice, factories, regions } from '../../../data/factories.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const salesCities = ['SA-01', 'SA-05', 'SA-07', 'SA-03', 'SA-04'];
+const topics = ar ? ['طلب عرض سعر', 'الاستفسار عن المنتجات', 'معرفة أقرب فرع', 'دعم فني أو استشارة', 'متابعة طلب سابق', 'فرص التعاون والشراكات', 'شكوى أو اقتراح'] : ['Quotation request', 'Product enquiry', 'Nearest branch', 'Technical support', 'Follow up a request', 'Partnership opportunities', 'Complaint or suggestion'];
+---
+<Base lang={lang} path="/contact/" title={t(ui.nav.contact, lang)} description={ar ? 'أرقام التواصل والعنوان الرسمي لمجموعة المهيلب للمنتجات الأسمنتية.' : 'Contact numbers and official address of Al-Muhaylib Group for Cement Products.'}>
+  <PageHero lang={lang} image="mixer-truck" eyebrow={t(ui.nav.contact, lang)} title={ar ? 'نحن هنا لدعم مشروعك.' : 'We are here to support your project.'} lead={ar ? 'تواصل مع المبيعات، أو اختر منطقتك للوصول إلى المصنع الأقرب مباشرة.' : 'Reach sales directly, or choose your region to contact the nearest plant.'} crumbs={[[url(lang, '/contact/'), t(ui.nav.contact, lang)]]} />
+  <section class="section surface-ink" style="padding-block-start:var(--s-6)">
+    <div class="wrap">
+      <div class="contact-cards">
+        <div data-light>
+          <p class="mono-label">{ar ? 'المبيعات · واتساب' : 'Sales · WhatsApp'}</p>
+          <a class="big" href="tel:+966573797615">+966 57 379 7615</a>
+          <div class="flex"><a class="phone-link" href="https://wa.me/966573797615" target="_blank" rel="noopener"><Icon name="whatsapp" />{t(ui.whatsapp, lang)}</a><button type="button" class="copy" data-copy="+966573797615"><Icon name="copy" class="ic" /><span class="ok">✓</span>{ar ? 'نسخ' : 'Copy'}</button></div>
+          <p class="credit">mgcgroup-sa.com</p>
+        </div>
+        <div data-light>
+          <p class="mono-label">{ar ? 'الإدارة العامة' : 'Head office'}</p>
+          <a class="big" href="tel:+966163810271">+966 16 381 0271</a>
+          <p class="dim" style="font-size:var(--fs-small)">{ar ? 'للشكاوى والاقتراحات — تحويلة 117' : 'Complaints & suggestions — ext. 117'}</p>
+          <a class="phone-link" href="tel:+966163810363"><Icon name="phone" />+966 16 381 0363<span class="src-tag">{ar ? 'الملف التعريفي' : 'Profile'}</span></a>
+        </div>
+        <div data-light>
+          <p class="mono-label">{ar ? 'البريد الإلكتروني' : 'Email'}</p>
+          <a class="big" href="mailto:Info@almuhailibgroup.com.sa" style="font-size:var(--fs-lead);word-break:break-all">Info@almuhailibgroup.com.sa</a>
+          <button type="button" class="copy" data-copy="Info@almuhailibgroup.com.sa"><Icon name="copy" class="ic" /><span class="ok">✓</span>{ar ? 'نسخ' : 'Copy'}</button>
+          <a class="phone-link" href={company.social.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-concrete">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">{ar ? 'المبيعات حسب المنطقة' : 'Sales by region'}</p>
+        <h2 class="reveal-words" style="font-size:var(--fs-h3)">{ar ? 'اختر منطقتك.' : 'Choose your region.'}</h2>
+        <p class="dim">{ar ? 'تعرض المصانع وأرقامها المنشورة في المنطقة المختارة.' : 'Shows the plants and published numbers in the selected region.'}</p>
+        <div class="chips" role="tablist" aria-label={ar ? 'المناطق' : 'Regions'} data-region-tabs>
+          {salesCities.map((r, i) => <button type="button" class="chip" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`rp-${r}`} data-region-tab={r}>{t(regions[r], lang)}</button>)}
+        </div>
+        <div class="stack mt-s">
+          <p class="eyebrow">{t(headOffice.name, lang)}</p>
+          <p>{t(headOffice.address, lang)}</p>
+          <a class="link-line" href={headOffice.maps} target="_blank" rel="noopener">{t(ui.openMaps, lang)} ↗</a>
+        </div>
+      </div>
+      <div>
+        {salesCities.map((r, i) => (
+          <div id={`rp-${r}`} role="tabpanel" data-region-panel-c={r} hidden={i !== 0}>
+            {factories.filter((f) => f.region === r).map((f) => (
+              <div class="fac" style="border-color:var(--hair)">
+                <h3 style="font-size:1.1rem"><a href={url(lang, `/factories/${f.slug}/`)}>{t(f.name, lang)}</a></h3>
+                <p class="addr">{t(f.address, lang)}</p>
+                <div class="phones">{f.phones.map((p) => <a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{p.number}</a>)}</div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-ink">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">{ar ? 'أرسل رسالة' : 'Send a message'}</p>
+        <h2 class="reveal-words" style="font-size:var(--fs-h3)">{ar ? 'نموذج تواصل تجريبي.' : 'Demo contact form.'}</h2>
+        <p class="dim">{ar ? 'يتحقق النموذج من الحقول ويعرض حالة النجاح، لكنه لا يرسل أي بيانات في هذا العرض.' : 'The form validates fields and shows the success state, but sends nothing in this demo.'}</p>
+        <a class="btn btn--red" href={url(lang, '/quote/')}>{ar ? 'تحتاج عرض سعر؟ استخدم نموذج التسعير' : 'Need pricing? Use the quote form'} <Icon name="arrow" class="arrow" /></a>
+      </div>
+      <form class="form-grid form-grid--2" data-demo-form novalidate>
+        <div class="field"><label for="c-name">{ar ? 'الاسم' : 'Name'} <span class="req">*</span></label><input id="c-name" name="cname" required autocomplete="name" /><span class="err"></span></div>
+        <div class="field"><label for="c-phone">{ar ? 'رقم الجوال' : 'Mobile'} <span class="req">*</span></label><input id="c-phone" name="cphone" type="tel" dir="ltr" required data-saudi-phone placeholder="05xxxxxxxx" autocomplete="tel" /><span class="err"></span></div>
+        <div class="field"><label for="c-mail">{ar ? 'البريد الإلكتروني' : 'Email'}</label><input id="c-mail" name="cmail" type="email" dir="ltr" autocomplete="email" /><span class="err"></span></div>
+        <div class="field"><label for="c-topic">{ar ? 'الموضوع' : 'Topic'} <span class="req">*</span></label><select id="c-topic" name="ctopic" required><option value="">{ar ? 'اختر' : 'Choose'}</option>{topics.map((x) => <option>{x}</option>)}</select><span class="err"></span></div>
+        <div class="field span-2"><label for="c-msg">{ar ? 'الرسالة' : 'Message'} <span class="req">*</span></label><textarea id="c-msg" name="cmsg" required minlength="10"></textarea><span class="err"></span></div>
+        <div class="span-2 flex"><button class="btn btn--red magnetic" type="submit">{ar ? 'إرسال (تجريبي)' : 'Send (demo)'}</button></div>
+        <p class="span-2 note" data-ok hidden role="status">{ar ? 'تم التحقق من رسالتك بنجاح. هذا عرض تجريبي — لم تُرسل أي بيانات.' : 'Your message passed validation. This is a demo — nothing was sent.'}</p>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  import '../../../scripts/forms.js';
+  const tabs = document.querySelector('[data-region-tabs]')!;
+  tabs.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-region-tab]');
+    if (!b) return;
+    tabs.querySelectorAll<HTMLElement>('[data-region-tab]').forEach((x) => { const on = x === b; x.setAttribute('aria-selected', String(on)); x.setAttribute('aria-pressed', String(on)); });
+    document.querySelectorAll<HTMLElement>('[data-region-panel-c]').forEach((p) => (p.hidden = p.dataset.regionPanelC !== b.dataset.regionTab));
+  });
+</script>

@@ -1,0 +1,58 @@
+---
+import { ui, t, url, asset } from '../i18n.js';
+import { company, products } from '../data/content.js';
+import { headOffice } from '../data/factories.js';
+import Icon from './Icon.astro';
+interface Props { lang: 'ar' | 'en'; path: string; }
+const { lang } = Astro.props;
+const top = products.filter((p) => p.featured);
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="stack">
+        <span class="brand-plate__logo" style="--logo-h:64px"><img src={asset('media/logo-mgc.webp')} width="480" height="396" alt={t(company.name, lang)} loading="lazy" /></span>
+        <p class="dim">{t(company.tagline, lang)}</p>
+        <p class="dim" style="font-size:var(--fs-small)">{t(headOffice.address, lang)}</p>
+        <div class="flex">
+          <a class="phone-link" href="tel:+966573797615"><Icon name="phone" class="ic" />+966 57 379 7615</a>
+          <a class="phone-link" href="https://wa.me/966573797615" target="_blank" rel="noopener"><Icon name="whatsapp" />{t(ui.whatsapp, lang)}</a>
+        </div>
+      </div>
+      <div>
+        <h3>{lang === 'ar' ? 'المجموعة' : 'Group'}</h3>
+        <ul>
+          <li><a href={url(lang, '/about/')}>{t(ui.nav.about, lang)}</a></li>
+          <li><a href={url(lang, '/history/')}>{t(ui.nav.history, lang)}</a></li>
+          <li><a href={url(lang, '/factories/')}>{t(ui.nav.factories, lang)}</a></li>
+          <li><a href={url(lang, '/projects/')}>{t(ui.nav.projects, lang)}</a></li>
+          <li><a href={url(lang, '/quality/')}>{t(ui.nav.quality, lang)}</a></li>
+          <li><a href={url(lang, '/news/')}>{t(ui.nav.news, lang)}</a></li>
+          <li><a href={url(lang, '/careers/')}>{t(ui.nav.careers, lang)}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>{t(ui.nav.products, lang)}</h3>
+        <ul>
+          {top.map((p) => <li><a href={url(lang, `/products/${p.slug}/`)}>{t(p.name, lang)}</a></li>)}
+          <li><a href={url(lang, '/products/')}>{t(ui.viewAll, lang)}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>{t(ui.nav.contact, lang)}</h3>
+        <ul>
+          <li><a href="mailto:Info@almuhailibgroup.com.sa" class="ltr">Info@almuhailibgroup.com.sa</a></li>
+          <li><a href={url(lang, '/contact/')}>{t(ui.nav.contact, lang)}</a></li>
+          <li><a href={url(lang, '/quote/')}>{t(ui.nav.quote, lang)}</a></li>
+          <li><a href={company.social.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://mgcgroup-sa.com/" target="_blank" rel="noopener">{lang === 'ar' ? 'الموقع الرسمي الحالي' : 'Current official site'} ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-mega" aria-hidden="true">AL-MUHAYLIB · MGC · 1976</div>
+    <div class="footer-bottom">
+      <p class="footer-note">{t(ui.disclaimer, lang)} {t(ui.footerNote, lang)}</p>
+      <p>{lang === 'ar' ? 'نموذج تصميم مقترح · 2026' : 'Design proposal · 2026'}</p>
+    </div>
+  </div>
+</footer>

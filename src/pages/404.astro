@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../i18n.js';
+---
+<Base lang="ar" path="/" title="الصفحة غير موجودة · Page not found" description="404">
+  <section class="page-hero blueprint" style="min-block-size:70vh">
+    <div class="wrap">
+      <p class="eyebrow">404</p>
+      <h1 class="mt-s">الصفحة غير موجودة</h1>
+      <p class="lead" lang="en" dir="ltr" style="text-align:start">Page not found.</p>
+      <div class="flex mt-m">
+        <a class="btn btn--red" href={url('ar', '/')}>الرئيسية</a>
+        <a class="btn btn--ghost" href={url('en', '/')} lang="en">Home (English)</a>
+      </div>
+    </div>
+  </section>
+</Base>

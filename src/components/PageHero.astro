@@ -1,0 +1,21 @@
+---
+import Img from './Img.astro';
+import { url, t, ui } from '../i18n.js';
+interface Props { lang: 'ar' | 'en'; title: string; lead?: string; eyebrow?: string; image?: string; crumbs?: [string, string][]; }
+const { lang, title, lead, eyebrow, image, crumbs = [] } = Astro.props;
+---
+<section class="page-hero blueprint">
+  {image && <div class="page-hero__media"><Img k={image} lang={lang} eager sizes="100vw" alt="" /></div>}
+  <div class="wrap">
+    <nav aria-label={lang === 'ar' ? 'مسار التنقل' : 'Breadcrumb'}>
+      <ol class="crumbs">
+        <li><a href={url(lang, '/')}>{t(ui.nav.home, lang)}</a></li>
+        {crumbs.map(([href, label], i) => <li>{i === crumbs.length - 1 ? <span aria-current="page">{label}</span> : <a href={href}>{label}</a>}</li>)}
+      </ol>
+    </nav>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 class="reveal-words mt-s">{title}</h1>
+    {lead && <p class="lead fade-up">{lead}</p>}
+    <slot />
+  </div>
+</section>

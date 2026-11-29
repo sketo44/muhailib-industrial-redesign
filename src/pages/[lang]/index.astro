@@ -1,0 +1,254 @@
+---
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import SaudiMap from '../../components/SaudiMap.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { langPaths, t, url, ui, asset } from '../../i18n.js';
+import { company, stats, products, projects, certificates, capabilities, sectors } from '../../data/content.js';
+import { headOffice } from '../../data/factories.js';
+import { thumbPath, largePath } from '../../data/media.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const featured = products.filter((p) => p.featured);
+const capImages = ['aggregate', 'aggregate', 'concrete-pour', 'lab', 'plant-mgc', 'neom-branch', 'fleet'];
+const homeCerts = certificates.filter((c) => ['iso14001', 'iso45001', 'saso', 'saso-appendix'].includes(c.id));
+const partners = [
+  { n: { ar: 'نيوم — ذا لاين', en: 'NEOM — THE LINE' }, s: sectors.infrastructure },
+  { n: { ar: 'شركة أسمنت القصيم', en: 'Qassim Cement Co.' }, s: sectors.industrial },
+  { n: { ar: 'المستشفى السعودي الألماني — الرياض', en: 'Saudi German Hospital — Riyadh' }, s: sectors.healthcare },
+  { n: { ar: 'مستشفى الملك فهد التخصصي — بريدة', en: 'King Fahd Specialist Hospital — Buraydah' }, s: sectors.healthcare },
+  { n: { ar: 'فندق موفنبيك القصيم', en: 'Mövenpick Hotel Qassim' }, s: sectors.hospitality },
+  { n: { ar: 'مجمع محاكم بريدة', en: 'Buraydah Courts Complex' }, s: sectors.government },
+];
+---
+<Base lang={lang} path="/" hasHero title={ar ? 'الرئيسية' : 'Home'} description={t(company.intro, lang).slice(0, 155)}>
+  <!-- 1 · Cinematic hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__media"><Img k="hero-plant" lang={lang} eager fetchpriority="high" sizes="100vw" /></div>
+    <div class="wrap hero__inner">
+      <p class="eyebrow fade-in">{ar ? 'شركة مجموعة المهيلب للمنتجات الأسمنتية · منذ 1976' : 'Al-Muhaylib Group for Cement Products · Since 1976'}</p>
+      <h1 id="hero-title" class="hero__title display reveal-words mt-m">
+        {ar ? <Fragment>نصنع <span class="red">الأساس</span> الذي تقوم عليه مشاريع المملكة.</Fragment> : <Fragment>We make the <span class="red">foundations</span> the Kingdom builds on.</Fragment>}
+      </h1>
+      <div class="hero__row">
+        <p class="lead hero__lead fade-in">{ar ? 'خرسانة جاهزة، بلوك أسمنتي، إنترلوك وبردورات، خرسانة سابقة الصب وركام من كسارات المجموعة — منظومة إنتاج متكاملة في القصيم والرياض والشرقية والمدينة المنورة وتبوك ونيوم.' : 'Ready-mix concrete, cement blocks, interlock and curbstones, precast and aggregates from the group’s own crushers — one integrated production system across Al-Qassim, Riyadh, the Eastern Province, Al-Madinah, Tabuk and NEOM.'}</p>
+        <div class="hero__ctas fade-in">
+          <a class="btn magnetic" href={url(lang, '/products/')}>{ar ? 'استكشف المنتجات' : 'Explore products'} <Icon name="arrow" class="arrow" /></a>
+          <a class="btn btn--ghost magnetic" href="#atlas">{ar ? 'خريطة المصانع' : 'Plant map'}</a>
+        </div>
+      </div>
+      <div class="hero__meta fade-in">
+        <div><div class="v num">1976</div><div class="k">{ar ? 'سنة التأسيس' : 'Founded'}</div></div>
+        <div><div class="v num">2.5M m³</div><div class="k">{ar ? 'خرسانة تورَّد سنويًا' : 'Concrete supplied yearly'}</div></div>
+        <div><div class="v num">2,000+</div><div class="k">{ar ? 'موظف' : 'Employees'}</div></div>
+        <div><div class="v num">ISO · SASO</div><div class="k">{ar ? '14001 · 45001 · علامة الجودة' : '14001 · 45001 · Quality Mark'}</div></div>
+      </div>
+    </div>
+    <p class="hero__credit">{t(ui.illustrative, lang)}</p>
+  </section>
+
+  <!-- 2 · About intro (cast concrete surface) -->
+  <section class="section surface-concrete" aria-labelledby="about-title">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">{t(ui.nav.about, lang)}</p>
+        <h2 id="about-title" class="reveal-words" style="font-size:var(--fs-h2)">{ar ? 'نحن نبني الأساسات.' : 'We build foundations.'}</h2>
+        <p class="lead fade-up">{t(company.intro, lang)}</p>
+        <div class="flex fade-up">
+          <a class="btn magnetic" style="--bg:var(--ink);--fg:var(--paper)" href={url(lang, '/about/')}>{ar ? 'تعرّف على المجموعة' : 'About the group'} <Icon name="arrow" class="arrow" /></a>
+          <a class="link-line" href={url(lang, '/history/')}>{t(ui.nav.history, lang)}</a>
+        </div>
+      </div>
+      <figure class="media-frame">
+        <div class="parallax img-reveal" data-parallax style="aspect-ratio: 16/10"><Img k="plant-mgc" lang={lang} sizes="(min-width: 900px) 55vw, 92vw" /></div>
+        <figcaption class="credit">{t(ui.official, lang)}</figcaption>
+        <blockquote class="mt-m" style="margin-inline:0">
+          <p style="font-size:var(--fs-lead);line-height:1.7">“{t(company.chairman.closing, lang)}”</p>
+          <footer class="dim mt-s" style="font-size:var(--fs-small)">— {t(company.chairman.name, lang)}، {t(company.chairman.role, lang)}</footer>
+        </blockquote>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3 · Official figures -->
+  <section class="section surface-ink blueprint" aria-labelledby="stats-title">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">{ar ? 'أرقام منشورة رسميًا' : 'Officially published figures'}</p>
+          <h2 id="stats-title" class="reveal-words mt-s">{ar ? 'حجم يُقاس بالأمتار المكعبة.' : 'Scale measured in cubic metres.'}</h2>
+        </div>
+        <p class="dim" style="max-inline-size:44ch;font-size:var(--fs-small)">{ar ? 'كل رقم هنا منقول كما ورد في الموقع الرسمي أو الملف التعريفي، مع ذكر مصدره.' : 'Every figure here is reproduced as published on the official website or profile, with its source.'}</p>
+      </div>
+      <div class="stats">
+        {stats.map((s) => (
+          <div class="stat">
+            <span class="stat__src">{s.src}</span>
+            <div class="stat__v num">{s.prefix && <span>{s.prefix}</span>}<span class="counter" data-to={s.value} data-format={s.format}>{s.format === 'year' ? s.value : new Intl.NumberFormat('en-US').format(s.value)}</span>{s.suffix && <span class="unit">{s.suffix.trim()}</span>}</div>
+            <p class="stat__k">{t(s.label, lang)}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Products cover-flow -->
+  <section class="section surface-ink2" aria-labelledby="products-title" style="padding-inline:0">
+    <div class="wrap head-row">
+      <div>
+        <p class="eyebrow">{t(ui.nav.products, lang)}</p>
+        <h2 id="products-title" class="reveal-words mt-s">{ar ? 'من الركام إلى آخر بلوكة في الجدار.' : 'From aggregate to the last block in the wall.'}</h2>
+      </div>
+      <div class="flex">
+        <div class="rail__nav" data-rail-controls>
+          <button type="button" data-rail-dir="-1" aria-label={ar ? 'السابق' : 'Previous'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
+          <button type="button" data-rail-dir="1" aria-label={ar ? 'التالي' : 'Next'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+        </div>
+        <a class="btn btn--ghost" href={url(lang, '/products/')}>{ar ? 'الكتالوج الكامل' : 'Full catalogue'} <Icon name="arrow" class="arrow" /></a>
+      </div>
+    </div>
+    <div class="rail" data-rail>
+      <div class="rail__track" tabindex="0" aria-label={ar ? 'منتجات مختارة — مرّر أفقيًا' : 'Featured products — scroll horizontally'}>
+        {featured.map((p) => <div class="rail__item"><ProductCard lang={lang} p={p} /></div>)}
+      </div>
+      <div class="rail__progress" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <!-- 5 · Interactive plant map -->
+  <section class="section surface-ink" id="atlas" aria-labelledby="atlas-title">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">{t(ui.nav.factories, lang)}</p>
+          <h2 id="atlas-title" class="reveal-words mt-s">{ar ? 'حضور في ست مناطق، وطريق مختصر إلى موقعك.' : 'Six regions. A shorter road to your site.'}</h2>
+        </div>
+        <p class="dim" style="max-inline-size:46ch;font-size:var(--fs-small)">{ar ? 'مرّر فوق المنطقة لمعرفة عدد المصانع، واضغط لعرض المصانع وأرقام التواصل. قرّب بعجلة الفأرة أو بإصبعين على الجوال.' : 'Hover a region for its plant count; click to list plants and contacts. Zoom with the wheel or two fingers on mobile.'}</p>
+      </div>
+      <SaudiMap lang={lang} />
+      <div class="flex mt-m"><a class="btn btn--ghost" href={url(lang, '/factories/')}>{ar ? 'كل المصانع والفروع' : 'All plants & branches'} <Icon name="arrow" class="arrow" /></a></div>
+    </div>
+  </section>
+
+  <!-- 6 · Capabilities scrollytelling -->
+  <section class="section surface-ink2" aria-labelledby="cap-title">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">{ar ? 'التقنيات والقدرات التصنيعية' : 'Technology & capabilities'}</p>
+          <h2 id="cap-title" class="reveal-words mt-s">{ar ? 'سلسلة إنتاج نتحكم فيها من الحجر إلى الصبة.' : 'A chain we control from rock to pour.'}</h2>
+        </div>
+      </div>
+      <div class="cap-grid">
+        <div class="cap-visual" aria-hidden="true">
+          {[...new Set(capImages)].map((k, i) => <figure data-i={i}><Img k={k} lang={lang} sizes="(min-width:1000px) 45vw, 92vw" alt="" /><figcaption>{t(ui.official, lang)}</figcaption></figure>)}
+        </div>
+        <ol class="cap-steps">
+          {capabilities.map((c, i) => (
+            <li class="cap-step" data-fig={[...new Set(capImages)].indexOf(capImages[i])}>
+              <span class="k">{String(i + 1).padStart(2, '0')} / {String(capabilities.length).padStart(2, '0')}</span>
+              <h3>{t(c.t, lang)}</h3>
+              <p class="dim">{t(c.d, lang)}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p class="credit mt-m">{ar ? 'المصدر: الموقع الرسمي (almuhailibgroup.com.sa) والملف التعريفي للمجموعة.' : 'Source: official website (almuhailibgroup.com.sa) and the group profile.'}</p>
+    </div>
+  </section>
+
+  <!-- 7 · Projects -->
+  <section class="section surface-ink" aria-labelledby="proj-title">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">{t(ui.nav.projects, lang)}</p>
+          <h2 id="proj-title" class="reveal-words mt-s">{ar ? 'سجل يمتد من بريدة إلى نيوم.' : 'A record from Buraydah to NEOM.'}</h2>
+        </div>
+        <a class="btn btn--ghost" href={url(lang, '/projects/')}>{t(ui.viewAll, lang)} <Icon name="arrow" class="arrow" /></a>
+      </div>
+      <ol class="proj-list">
+        {projects.slice(0, 6).map((p, i) => (
+          <li class="proj-row" data-img={asset(thumbPath(p.images[0]))}>
+            <span class="idx">{String(i + 1).padStart(2, '0')}</span>
+            <h3><a href={url(lang, `/projects/${p.slug}/`)}>{t(p.title, lang)}</a></h3>
+            <span class="role">{t(p.role, lang)}</span>
+            <span class="tag">{t(sectors[p.sector], lang)}</span>
+            <Icon name="arrow" class="arr" />
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="proj-float" aria-hidden="true"><img alt="" src={asset(thumbPath(projects[0].images[0]))} width="300" height="300" /></div>
+  </section>
+
+  <!-- 8 · Quality -->
+  <section class="section surface-concrete" aria-labelledby="q-title">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">{t(ui.nav.quality, lang)}</p>
+          <h2 id="q-title" class="reveal-words mt-s">{ar ? 'الجودة موثّقة بأرقام الشهادات.' : 'Quality, documented by certificate number.'}</h2>
+        </div>
+        <p class="dim" style="max-inline-size:46ch">{ar ? 'شهادتا ISO 14001 و ISO 45001 ورخصة علامة الجودة السعودية للخرسانة جاهزة الخلط، مع مختبر في كل مصنع وشهادات معايرة دورية لمعدات الفحص.' : 'ISO 14001 and ISO 45001 certificates and the SASO Quality Mark for ready-mixed concrete — with a lab in every plant and periodic calibration of test equipment.'}</p>
+      </div>
+      <div class="certs">
+        {homeCerts.map((c, i) => (
+          <button type="button" class="cert tilt" data-full={asset(largePath(c.image))} data-group="home-certs" data-caption={`${t(c.title, lang)} — ${c.number ?? ''}`} data-alt={t(c.title, lang)}>
+            <span class="cert__img"><Img k={c.image} lang={lang} sizes="(min-width:1000px) 22vw, 45vw" alt={t(c.title, lang)} /></span>
+            <span class="cert__body"><b>{t(c.title, lang)}</b>{c.number && <small>No. {c.number}</small>}{c.dates && <small>{t(c.dates, lang)}</small>}</span>
+          </button>
+        ))}
+      </div>
+      <div class="flex mt-m"><a class="btn" style="--bg:var(--ink);--fg:var(--paper)" href={url(lang, '/quality/')}>{ar ? 'كل الشهادات والاعتمادات' : 'All certificates'} <Icon name="arrow" class="arrow" /></a></div>
+    </div>
+  </section>
+
+  <!-- 9 · Clients & partners (as named in the official project record) -->
+  <section class="section--tight section surface-ink" aria-labelledby="clients-title">
+    <div class="wrap">
+      <p class="eyebrow">{ar ? 'جهات وردت في سجل المشاريع' : 'Named in the project record'}</p>
+      <h2 id="clients-title" class="sr-only">{ar ? 'العملاء والشركاء' : 'Clients and partners'}</h2>
+      <ul class="clients mt-m">
+        {partners.map((p) => <li><b>{t(p.n, lang)}</b><span>{t(p.s, lang)}</span></li>)}
+      </ul>
+      <p class="credit mt-s">{ar ? 'لا تنشر المجموعة قائمة رسمية بشعارات العملاء؛ الأسماء أعلاه مأخوذة من عناوين المشاريع في الموقع الرسمي فقط.' : 'The group does not publish an official client-logo list; the names above come only from project titles on the official website.'}</p>
+    </div>
+  </section>
+
+  <!-- 10 · RFQ -->
+  <CtaBand lang={lang} />
+
+  <!-- 11 · Contact -->
+  <section class="section surface-ink" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow">{t(ui.nav.contact, lang)}</p>
+          <h2 id="contact-title" class="reveal-words mt-s">{ar ? 'تحدث مع فريق المبيعات.' : 'Talk to the sales team.'}</h2>
+        </div>
+      </div>
+      <div class="contact-cards">
+        <div data-light>
+          <p class="mono-label">{ar ? 'المبيعات · واتساب' : 'Sales · WhatsApp'}</p>
+          <a class="big" href="tel:+966573797615">+966 57 379 7615</a>
+          <div class="flex"><a class="phone-link" href="https://wa.me/966573797615" target="_blank" rel="noopener"><Icon name="whatsapp" />{t(ui.whatsapp, lang)}</a><button type="button" class="copy" data-copy="+966573797615"><Icon name="copy" class="ic" /><span class="ok">✓</span>{ar ? 'نسخ' : 'Copy'}</button></div>
+        </div>
+        <div data-light>
+          <p class="mono-label">{ar ? 'البريد الإلكتروني' : 'Email'}</p>
+          <a class="big" href="mailto:Info@almuhailibgroup.com.sa" style="font-size:var(--fs-lead);word-break:break-all">Info@almuhailibgroup.com.sa</a>
+          <button type="button" class="copy" data-copy="Info@almuhailibgroup.com.sa"><Icon name="copy" class="ic" /><span class="ok">✓</span>{ar ? 'نسخ' : 'Copy'}</button>
+        </div>
+        <div data-light>
+          <p class="mono-label">{t(headOffice.name, lang)}</p>
+          <p>{t(headOffice.address, lang)}</p>
+          <a class="phone-link" href={headOffice.maps} target="_blank" rel="noopener"><Icon name="pin" />{t(ui.openMaps, lang)}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

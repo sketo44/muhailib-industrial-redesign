@@ -1,0 +1,30 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { langPaths, t, url, ui, fmtDate } from '../../../i18n.js';
+import { news, categories } from '../../../data/content.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const tagName: Record<string, any> = { concrete: categories[0], blocks: categories[1], aggregates: categories[4], services: categories[5], quality: { ar: 'الجودة', en: 'Quality' } };
+---
+<Base lang={lang} path="/news/" title={t(ui.nav.news, lang)} description={ar ? 'آخر المقالات المنشورة في مدونة مجموعة المهيلب.' : 'Latest articles from the Al-Muhaylib Group blog.'}>
+  <PageHero lang={lang} image="pump-site" eyebrow={ar ? 'الأخبار والمقالات' : 'News & insights'} title={ar ? 'من مدونة المجموعة.' : 'From the group blog.'} lead={ar ? 'لا تنشر المجموعة أخبارًا صحفية حاليًا؛ هذه أحدث المقالات من المدونة الرسمية بعناوينها وتواريخها كما نُشرت، وتفتح في الموقع الرسمي.' : 'The group does not currently publish press news; these are the latest official blog articles with their published titles and dates, opening on the official site.'} crumbs={[[url(lang, '/news/'), t(ui.nav.news, lang)]]} />
+  <section class="section surface-ink" style="padding-block-start:var(--s-6)">
+    <div class="wrap">
+      <ol class="news-list">
+        {news.map((n) => (
+          <li class="news-item fade-up">
+            <time datetime={n.date}>{fmtDate(n.date, lang)}</time>
+            <div><span class="tag">{t(tagName[n.tag], lang)}</span><h2 class="mt-s" style="font-size:clamp(1.15rem, 1rem + 0.7vw, 1.6rem);line-height:1.4"><a href={n.url} target="_blank" rel="noopener">{t(n.title, lang)}</a></h2></div>
+            <span class="ext">mgcgroup-sa.com ↗</span>
+          </li>
+        ))}
+      </ol>
+      {!ar && <p class="note mt-m">Titles are translated from Arabic; the linked articles are in Arabic.</p>}
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>

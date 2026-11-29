@@ -1,0 +1,17 @@
+---
+import { media } from '../data/media.js';
+import { asset, t } from '../i18n.js';
+interface Props { k: string; lang: string; sizes?: string; class?: string; eager?: boolean; alt?: string; fetchpriority?: 'high' | 'low' | 'auto'; }
+const { k, lang, sizes = '100vw', class: cls, eager = false, alt, fetchpriority } = Astro.props;
+const m = media[k];
+if (!m) throw new Error('Unknown media key ' + k);
+const ws = [...m.widths].sort((a, b) => a - b);
+const set = (ext: string) => ws.map((w) => `${asset(`media/${k}-${w}.${ext}`)} ${w}w`).join(', ');
+const largest = ws[ws.length - 1];
+const h = Math.round(largest / m.ratio);
+---
+<picture class={cls}>
+  <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+  <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+  <img src={asset(`media/${k}-${ws[Math.min(1, ws.length - 1)]}.webp`)} width={largest} height={h} alt={alt ?? t(m.alt, lang)} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={fetchpriority} data-kind={m.kind} />
+</picture>

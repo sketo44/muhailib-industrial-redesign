@@ -1,0 +1,65 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import QuoteDrawer from '../components/QuoteDrawer.astro';
+import { ui, t, asset, url, other } from '../i18n.js';
+import { company } from '../data/content.js';
+
+interface Props { lang: 'ar' | 'en'; title: string; description: string; path: string; hasHero?: boolean; }
+const { lang, title, description, path, hasHero = false } = Astro.props;
+const dir = lang === 'ar' ? 'rtl' : 'ltr';
+const fullTitle = `${title} — ${t(company.short, lang)} · ${lang === 'ar' ? 'نموذج مقترح' : 'Concept'}`;
+const site = Astro.site ? new URL(import.meta.env.BASE_URL, Astro.site).href.replace(/\/$/, '') : '';
+---
+<!doctype html>
+<html lang={lang} dir={dir} data-lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <!-- Unofficial design proposal: keep it out of search engines -->
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+    <meta name="googlebot" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0b0e11" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={site + '/og.jpg'} />
+    <meta property="og:locale" content={lang === 'ar' ? 'ar_SA' : 'en_US'} />
+    <link rel="icon" type="image/png" href={asset('favicon.png')} />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+    <link rel="alternate" hreflang={other(lang)} href={url(other(lang), path)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body class:list={[{ 'has-hero': hasHero }]} data-base={import.meta.env.BASE_URL} data-lang={lang}>
+    <a class="skip" href="#main">{t(ui.skip, lang)}</a>
+    <div class="demo-ribbon" role="note">
+      <div class="wrap"><strong>{lang === 'ar' ? 'تنبيه:' : 'Notice:'}</strong> <span>{t(ui.disclaimer, lang)}</span></div>
+    </div>
+    <Header lang={lang} path={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} path={path} />
+    <QuoteDrawer lang={lang} />
+    <div class="toasts" aria-live="polite" aria-atomic="false"></div>
+    <dialog class="lightbox" aria-label={lang === 'ar' ? 'عارض الصور' : 'Image viewer'}>
+      <div class="lightbox__bar">
+        <span class="lightbox__count mono-label"></span>
+        <div class="flex">
+          <button class="icon-btn" type="button" data-lb="prev" aria-label={lang === 'ar' ? 'السابق' : 'Previous'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d={lang === 'ar' ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'} /></svg></button>
+          <button class="icon-btn" type="button" data-lb="next" aria-label={lang === 'ar' ? 'التالي' : 'Next'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d={lang === 'ar' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'} /></svg></button>
+          <button class="icon-btn" type="button" data-lb="close" aria-label={t(ui.close, lang)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        </div>
+      </div>
+      <div class="lightbox__stage"></div>
+      <p class="lightbox__cap"></p>
+    </dialog>
+    <div class="curtain" aria-hidden="true"></div>
+    <script>
+      import '../scripts/main.js';
+    </script>
+  </body>
+</html>

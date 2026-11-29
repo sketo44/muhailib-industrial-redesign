@@ -1,0 +1,24 @@
+---
+import { ui, t, url, asset } from '../i18n.js';
+import { products } from '../data/content.js';
+import { thumbPath } from '../data/media.js';
+import Icon from './Icon.astro';
+interface Props { lang: 'ar' | 'en'; }
+const { lang } = Astro.props;
+const index = Object.fromEntries(products.map((p) => [p.slug, { n: t(p.name, lang), img: asset(thumbPath(p.images[0])), u: p.unit, href: url(lang, `/products/${p.slug}/`) }]));
+---
+<dialog class="drawer" data-drawer aria-labelledby="drawer-title">
+  <header>
+    <h2 id="drawer-title" style="font-size:var(--fs-h4)">{t(ui.quoteList, lang)}</h2>
+    <button class="icon-btn" type="button" data-close-drawer aria-label={t(ui.close, lang)}><Icon name="x" /></button>
+  </header>
+  <div class="list" data-drawer-list>
+    <p class="dim" data-drawer-empty>{t(ui.emptyList, lang)}</p>
+  </div>
+  <footer>
+    <a class="btn btn--red" href={url(lang, '/quote/')} data-drawer-go>{lang === 'ar' ? 'متابعة طلب عرض السعر' : 'Continue to quote request'} <Icon name="arrow" class="arrow" /></a>
+    <a class="btn btn--ghost" href={url(lang, '/products/')}>{lang === 'ar' ? 'تصفّح المنتجات' : 'Browse products'}</a>
+  </footer>
+</dialog>
+<script type="application/json" id="product-index" set:html={JSON.stringify(index)} />
+<script type="application/json" id="i18n-strings" set:html={JSON.stringify({ added: t(ui.added, lang), removed: t(ui.removed, lang), list: t(ui.quoteList, lang), view: lang === 'ar' ? 'عرض القائمة' : 'View list', remove: lang === 'ar' ? 'إزالة' : 'Remove', copied: lang === 'ar' ? 'تم النسخ' : 'Copied' })} />

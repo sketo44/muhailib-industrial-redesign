@@ -1,0 +1,47 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Img from '../../../components/Img.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { langPaths, t, url, ui } from '../../../i18n.js';
+import { timeline } from '../../../data/content.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+---
+<Base lang={lang} path="/history/" title={t(ui.nav.history, lang)} description={ar ? 'محطات موثقة في مسيرة مجموعة المهيلب منذ 1976.' : 'Documented milestones of Al-Muhaylib Group since 1976.'}>
+  <PageHero lang={lang} image="plant-mgc" eyebrow="1976 —" title={ar ? 'محطات موثقة، لا روايات.' : 'Documented milestones, not stories.'} lead={ar ? 'نعرض هنا فقط التواريخ التي يمكن تتبّعها في المصادر الرسمية: الموقعين والملف التعريفي والشهادات المنشورة. أي محطة أخرى تُضاف بعد تأكيدها من المجموعة.' : 'Only dates traceable to official sources are shown here: the two websites, the profile and the published certificates. Further milestones can be added once confirmed by the group.'} crumbs={[[url(lang, '/about/'), t(ui.nav.about, lang)], [url(lang, '/history/'), t(ui.nav.history, lang)]]} />
+  <section class="section surface-ink">
+    <div class="wrap">
+      <div class="timeline">
+        <span class="bar" aria-hidden="true"></span>
+        <ol>
+        {timeline.map((m) => (
+          <li class="tl-item fade-up">
+            <span class="yr">{m.year}</span>
+            <div>
+              <h3>{t(m.t, lang)}</h3>
+              <p class="dim">{t(m.d, lang)}</p>
+              <p class="credit">{t(ui.source, lang)}: {m.src === 'CERT' ? (ar ? 'الشهادات المنشورة' : 'published certificates') : m.src}</p>
+            </div>
+          </li>
+        ))}
+        </ol>
+      </div>
+      <p class="note mt-l">{ar ? 'ملاحظة للمراجعة: لا تنشر المصادر الرسمية تواريخ افتتاح المصانع أو مراحل التوسع؛ يمكن استكمال الخط الزمني عند تزويدنا بها.' : 'Review note: the official sources do not publish plant opening dates or expansion phases; the timeline can be completed once those are provided.'}</p>
+    </div>
+  </section>
+  <section class="section--tight section surface-ink2">
+    <div class="wrap split">
+      <figure class="media-frame"><div class="img-reveal fill" style="aspect-ratio:1"><Img k="neom-branch" lang={lang} sizes="(min-width:900px) 40vw, 92vw" /></div><figcaption class="credit">{t(ui.official, lang)}</figcaption></figure>
+      <div class="stack">
+        <p class="eyebrow">NEOM</p>
+        <h2 class="reveal-words" style="font-size:var(--fs-h3)">{ar ? 'من القصيم إلى نيوم.' : 'From Al-Qassim to NEOM.'}</h2>
+        <p class="lead">{ar ? 'تمتلك المجموعة مصانع بمنطقة نيوم شاركت من خلالها في أعمال البنية التحتية، توافقًا مع رؤية المملكة 2030 لمشروع ذا لاين.' : 'The group owns plants in the NEOM area, through which it took part in infrastructure works in line with Vision 2030 for THE LINE.'}</p>
+        <a class="link-line" href={url(lang, '/projects/neom-the-line/')}>{ar ? 'تفاصيل المشروع' : 'Project details'}</a>
+      </div>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>

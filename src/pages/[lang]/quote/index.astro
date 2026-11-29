@@ -1,0 +1,153 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+import { langPaths, t, url, ui } from '../../../i18n.js';
+import { products, categories, cities, applications } from '../../../data/content.js';
+import { factories, regions } from '../../../data/factories.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const unit: Record<string, any> = { m3: { ar: 'م³', en: 'm³', step: 5, max: 99999, def: 50 }, pcs: { ar: 'قطعة', en: 'pcs', step: 100, max: 99999, def: 1000 }, m2: { ar: 'م²', en: 'm²', step: 10, max: 99999, def: 200 }, ton: { ar: 'طن', en: 't', step: 10, max: 99999, def: 100 }, service: { ar: 'زيارة', en: 'visit', step: 1, max: 99, def: 1 } };
+const data = {
+  products: Object.fromEntries(products.map((p) => [p.slug, { n: t(p.name, lang), u: p.unit, ul: t(unit[p.unit], lang), step: unit[p.unit].step, max: unit[p.unit].max, def: unit[p.unit].def, cat: p.category }])),
+  plants: factories.map((f) => ({ slug: f.slug, n: t(f.name, lang), r: f.region, rn: t(regions[f.region], lang) })),
+  cities: Object.fromEntries(cities.map((c) => [c.id, { n: t(c, lang), r: c.region }])),
+  apps: Object.fromEntries(applications.map((a) => [a.id, t(a, lang)])),
+  s: {
+    pickOne: ar ? 'اختر منتجًا واحدًا على الأقل.' : 'Choose at least one product.',
+    required: ar ? 'هذا الحقل مطلوب.' : 'This field is required.',
+    phone: ar ? 'أدخل رقم جوال سعودي صحيح مثل 05xxxxxxxx.' : 'Enter a valid Saudi mobile such as 05xxxxxxxx.',
+    email: ar ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Email format is not valid.',
+    consent: ar ? 'يلزم الإقرار للمتابعة.' : 'Please confirm to continue.',
+    suggested: ar ? 'مقترح لمدينتك' : 'Suggested for your city',
+    noPlant: ar ? 'لا يوجد مصنع منشور في منطقة هذه المدينة — سيحدد فريق المبيعات أقرب مصنع.' : 'No published plant in this city’s region — sales will choose the nearest plant.',
+    salesDecide: ar ? 'يحدده فريق المبيعات' : 'Let sales decide',
+    keepHolding: ar ? 'استمر بالضغط لتأكيد الإرسال' : 'Keep holding to confirm',
+    none: '—',
+    yes: ar ? 'نعم' : 'Yes', no: ar ? 'لا' : 'No',
+    edit: ar ? 'تعديل' : 'Edit',
+  },
+};
+const stepsTitles = ar ? ['المنتجات', 'الكميات', 'الموقع والمصنع', 'بيانات التواصل', 'المراجعة'] : ['Products', 'Quantities', 'Site & plant', 'Contact', 'Review'];
+---
+<Base lang={lang} path="/quote/" title={t(ui.nav.quote, lang)} description={ar ? 'نموذج تجريبي لطلب عرض سعر من مجموعة المهيلب.' : 'Demo request-for-quotation form for Al-Muhaylib Group.'}>
+  <PageHero lang={lang} eyebrow={ar ? 'نموذج تجريبي' : 'Demo form'} title={ar ? 'طلب عرض سعر.' : 'Request a quote.'} lead={ar ? 'خمس خطوات قصيرة. هذه نسخة تجريبية: لا تُرسل أي بيانات إلى المجموعة أو أي خادم، وتبقى المعلومات في متصفحك فقط.' : 'Five short steps. This is a demo: no data is sent to the group or any server — everything stays in your browser.'} crumbs={[[url(lang, '/quote/'), t(ui.nav.quote, lang)]]} />
+  <section class="section surface-ink" style="padding-block-start:var(--s-6)">
+    <div class="wrap" style="max-inline-size:1100px">
+      <ol class="steps-nav" aria-label={ar ? 'مراحل الطلب' : 'Request steps'}>
+        {stepsTitles.map((s, i) => <li data-state={i === 0 ? 'current' : 'todo'} aria-current={i === 0 ? 'step' : undefined}><span><span class="n">{String(i + 1).padStart(2, '0')}</span> <span class="t">{s}</span></span></li>)}
+      </ol>
+      <form class="rfq" data-rfq novalidate>
+        <!-- Step 1 -->
+        <fieldset class="rfq-step" data-step="0" style="border:0;padding:0;margin:0">
+          <legend class="sr-only">{stepsTitles[0]}</legend>
+          <h2>{ar ? 'ما المنتجات التي تحتاجها؟' : 'Which products do you need?'}</h2>
+          {categories.map((c) => (
+            <div>
+              <p class="mono-label" style="margin-block-end:10px">{t(c, lang)}</p>
+              <div class="choice-grid">
+                {products.filter((p) => p.category === c.id).map((p) => (
+                  <label class="choice"><input type="checkbox" name="products" value={p.slug} /><span>{t(p.name, lang)}<small>{t(p.summary, lang)}</small></span></label>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p class="err" data-err="products" role="alert" style="color:#ff8d94"></p>
+        </fieldset>
+
+        <!-- Step 2 -->
+        <fieldset class="rfq-step" data-step="1" hidden style="border:0;padding:0;margin:0">
+          <legend class="sr-only">{stepsTitles[1]}</legend>
+          <h2>{ar ? 'الكميات التقريبية' : 'Approximate quantities'}</h2>
+          <p class="dim">{ar ? 'اضغط مطولًا على + أو − للتسريع، أو اكتب الكمية مباشرة.' : 'Press and hold + or − to speed up, or type the exact amount.'}</p>
+          <div class="stack" data-lines></div>
+          <div class="form-grid form-grid--2">
+            <div class="field"><label for="date">{ar ? 'موعد التوريد المتوقع' : 'Expected delivery date'}</label><input id="date" name="date" type="date" /><span class="hint">{ar ? 'اختياري' : 'Optional'}</span></div>
+            <div class="field"><span class="lbl">{ar ? 'هل تحتاج إلى مضخة خرسانة؟' : 'Do you need a concrete pump?'}</span>
+              <div class="flex"><label class="choice" style="flex:1"><input type="radio" name="pump" value="yes" />{ar ? 'نعم' : 'Yes'}</label><label class="choice" style="flex:1"><input type="radio" name="pump" value="no" checked />{ar ? 'لا' : 'No'}</label></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Step 3 -->
+        <fieldset class="rfq-step" data-step="2" hidden style="border:0;padding:0;margin:0">
+          <legend class="sr-only">{stepsTitles[2]}</legend>
+          <h2>{ar ? 'أين يقع المشروع؟' : 'Where is the project?'}</h2>
+          <div class="form-grid form-grid--2">
+            <div class="field"><label for="city">{ar ? 'المدينة' : 'City'} <span class="req">*</span></label>
+              <select id="city" name="city" required><option value="">{ar ? 'اختر المدينة' : 'Choose a city'}</option>{cities.map((c) => <option value={c.id}>{t(c, lang)}</option>)}</select>
+              <span class="err" data-err="city"></span>
+            </div>
+            <div class="field"><label for="ptype">{ar ? 'نوع المشروع' : 'Project type'} <span class="req">*</span></label>
+              <select id="ptype" name="ptype" required><option value="">{ar ? 'اختر النوع' : 'Choose a type'}</option>{applications.map((a) => <option value={a.id}>{t(a, lang)}</option>)}</select>
+              <span class="err" data-err="ptype"></span>
+            </div>
+            <div class="field span-2"><span class="lbl">{ar ? 'المصنع المفضل' : 'Preferred plant'}</span>
+              <div class="choice-grid" data-plants><p class="dim">{ar ? 'اختر المدينة أولًا لعرض المصانع المقترحة.' : 'Choose a city first to see suggested plants.'}</p></div>
+            </div>
+            <div class="field span-2"><label for="details">{ar ? 'تفاصيل المشروع' : 'Project details'} <span class="req">*</span></label>
+              <textarea id="details" name="details" required maxlength="1200" placeholder={ar ? 'مثال: صبة أساسات لمستودع، الحي، المواصفات أو اعتماد الاستشاري إن وجد…' : 'e.g. foundation pour for a warehouse, district, specifications or consultant approval if any…'}></textarea>
+              <span class="hint"><span data-chars>0</span> / 1200</span>
+              <span class="err" data-err="details"></span>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Step 4 -->
+        <fieldset class="rfq-step" data-step="3" hidden style="border:0;padding:0;margin:0">
+          <legend class="sr-only">{stepsTitles[3]}</legend>
+          <h2>{ar ? 'كيف نتواصل معك؟' : 'How can we reach you?'}</h2>
+          <div class="form-grid form-grid--2">
+            <div class="field"><label for="name">{ar ? 'الاسم' : 'Name'} <span class="req">*</span></label><input id="name" name="name" autocomplete="name" required /><span class="err" data-err="name"></span></div>
+            <div class="field"><label for="company">{ar ? 'اسم الشركة' : 'Company'} <span class="req">*</span></label><input id="company" name="company" autocomplete="organization" required /><span class="err" data-err="company"></span></div>
+            <div class="field"><label for="phone">{ar ? 'رقم الجوال' : 'Mobile'} <span class="req">*</span></label><input id="phone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="05xxxxxxxx" required /><span class="err" data-err="phone"></span></div>
+            <div class="field"><label for="email">{ar ? 'البريد الإلكتروني' : 'Email'}</label><input id="email" name="email" type="email" dir="ltr" autocomplete="email" /><span class="err" data-err="email"></span></div>
+            <div class="field span-2"><span class="lbl">{ar ? 'وسيلة التواصل المفضلة' : 'Preferred contact'}</span>
+              <div class="flex">{[['phone', ar ? 'اتصال' : 'Call'], ['whatsapp', ar ? 'واتساب' : 'WhatsApp'], ['email', ar ? 'بريد' : 'Email']].map(([v, l], i) => <label class="choice" style="flex:1"><input type="radio" name="via" value={v} checked={i === 0} />{l}</label>)}</div>
+            </div>
+            <label class="choice span-2"><input type="checkbox" name="consent" required /><span>{ar ? 'أُقر بأن هذا نموذج تجريبي ضمن عرض تصميم مقترح، وأن البيانات لن تُرسل إلى أي جهة.' : 'I understand this is a demo inside a design proposal and that no data will be sent anywhere.'}</span></label>
+            <span class="err span-2" data-err="consent"></span>
+          </div>
+        </fieldset>
+
+        <!-- Step 5 -->
+        <div class="rfq-step" data-step="4" hidden>
+          <h2>{ar ? 'راجع طلبك' : 'Review your request'}</h2>
+          <dl class="summary" data-summary></dl>
+          <div class="stack" style="justify-items:start">
+            <button type="button" class="hold" data-hold aria-describedby="hold-hint">
+              <span class="hold__fill" aria-hidden="true"></span>
+              <span class="hold__label"><Icon name="check" class="arrow" />{ar ? 'اضغط مطولًا لتأكيد الطلب' : 'Press and hold to submit'}</span>
+              <svg class="hold__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            </button>
+            <p class="hold-hint" id="hold-hint" aria-live="polite">{ar ? 'التأكيد بالضغط المطوّل يمنع الإرسال بالخطأ (Enter أو المسافة من لوحة المفاتيح).' : 'Hold-to-confirm prevents accidental submission (Enter or Space on keyboard).'}</p>
+          </div>
+        </div>
+
+        <div class="rfq-actions" data-actions>
+          <button type="button" class="btn btn--ghost" data-prev hidden>{ar ? 'السابق' : 'Back'}</button>
+          <span class="mono-label" data-progress>1 / 5</span>
+          <button type="button" class="btn btn--red" data-next>{ar ? 'التالي' : 'Next'} <Icon name="arrow" class="arrow" /></button>
+        </div>
+      </form>
+
+      <div class="success-panel" data-success hidden tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6.5" /></svg>
+        <h2 style="font-size:var(--fs-h3)">{ar ? 'تم تجهيز طلبك (نسخة تجريبية)' : 'Your request is ready (demo)'}</h2>
+        <p class="ref" data-ref>DEMO-0000</p>
+        <p class="dim" style="max-inline-size:52ch">{ar ? 'في الموقع الفعلي سيُرسل هذا الطلب إلى فريق مبيعات المنطقة المختارة. في هذا العرض لم تُرسل أي بيانات.' : 'On the live site this request would go to the chosen region’s sales team. In this demo nothing was sent.'}</p>
+        <div class="flex" style="justify-content:center">
+          <button type="button" class="btn" data-print>{ar ? 'طباعة الملخص' : 'Print summary'}</button>
+          <button type="button" class="btn btn--ghost" data-restart>{ar ? 'طلب جديد' : 'New request'}</button>
+          <a class="btn btn--ghost" href={url(lang, '/products/')}>{t(ui.nav.products, lang)}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script type="application/json" id="rfq-data" set:html={JSON.stringify(data)} />
+</Base>
+<script>
+  import '../../../scripts/quote.js';
+</script>

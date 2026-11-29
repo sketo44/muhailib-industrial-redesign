@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import { langPaths, t, url, ui } from '../../../i18n.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const heard = ar ? ['لينكدإن', 'فيسبوك', 'تيك توك', 'جوجل', 'ترشيح'] : ['LinkedIn', 'Facebook', 'TikTok', 'Google', 'Referral'];
+---
+<Base lang={lang} path="/careers/" title={t(ui.nav.careers, lang)} description={ar ? 'التوظيف في مجموعة المهيلب للمنتجات الأسمنتية.' : 'Careers at Al-Muhaylib Group for Cement Products.'}>
+  <PageHero lang={lang} image="engineer" eyebrow={ar ? 'أكثر من 2000 موظف' : 'More than 2,000 employees'} title={ar ? 'انضم إلى فريق يبني المملكة.' : 'Join a team building the Kingdom.'} lead={ar ? 'يسرنا استقبال طلبات التوظيف من الكفاءات المؤهلة، وسيتم التواصل مع المرشحين الذين تنطبق عليهم الشروط. وتعطي المجموعة الأولوية لتطوير الكفاءات السعودية.' : 'We welcome applications from qualified professionals; shortlisted candidates will be contacted. The group prioritises developing Saudi talent.'} crumbs={[[url(lang, '/careers/'), t(ui.nav.careers, lang)]]} />
+  <section class="section surface-ink" style="padding-block-start:var(--s-6)">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="note">{ar ? 'لا تنشر المجموعة وظائف شاغرة محددة حاليًا. هذا النموذج تجريبي ولا يرسل أي بيانات؛ الصورة أعلى الصفحة توضيحية.' : 'The group does not currently publish specific openings. This form is a demo and sends nothing; the header image is illustrative.'}</p>
+      </div>
+      <form class="form-grid form-grid--2" data-demo-form novalidate>
+        <div class="field"><label for="j-name">{ar ? 'الاسم الكامل' : 'Full name'} <span class="req">*</span></label><input id="j-name" name="jname" required autocomplete="name" /><span class="err"></span></div>
+        <div class="field"><label for="j-phone">{ar ? 'رقم الجوال' : 'Mobile'} <span class="req">*</span></label><input id="j-phone" name="jphone" type="tel" dir="ltr" required data-saudi-phone placeholder="05xxxxxxxx" autocomplete="tel" /><span class="err"></span></div>
+        <div class="field"><label for="j-mail">{ar ? 'البريد الإلكتروني' : 'Email'}</label><input id="j-mail" name="jmail" type="email" dir="ltr" autocomplete="email" /><span class="err"></span></div>
+        <div class="field"><label for="j-role">{ar ? 'الوظيفة المتقدم إليها' : 'Position applied for'} <span class="req">*</span></label><input id="j-role" name="jrole" required /><span class="err"></span></div>
+        <div class="field"><label for="j-years">{ar ? 'سنوات الخبرة' : 'Years of experience'} <span class="req">*</span></label><input id="j-years" name="jyears" type="number" min="0" max="60" inputmode="numeric" dir="ltr" required /><span class="err"></span></div>
+        <div class="field"><label for="j-heard">{ar ? 'كيف سمعت عنا' : 'How did you hear about us'} <span class="req">*</span></label><select id="j-heard" name="jheard" required><option value="">{ar ? 'اختر' : 'Choose'}</option>{heard.map((h) => <option>{h}</option>)}</select><span class="err"></span></div>
+        <div class="field span-2"><label for="j-bio">{ar ? 'نبذة مختصرة عنك' : 'Short bio'} <span class="req">*</span></label><textarea id="j-bio" name="jbio" required minlength="10"></textarea><span class="err"></span></div>
+        <div class="span-2 flex"><button class="btn btn--red magnetic" type="submit">{ar ? 'إرسال الطلب (تجريبي)' : 'Submit (demo)'}</button></div>
+        <p class="span-2 note" data-ok hidden role="status">{ar ? 'تم التحقق من الطلب بنجاح. هذا عرض تجريبي — لم تُرسل أي بيانات.' : 'Your application passed validation. This is a demo — nothing was sent.'}</p>
+      </form>
+    </div>
+  </section>
+</Base>
+<script>
+  import '../../../scripts/forms.js';
+</script>

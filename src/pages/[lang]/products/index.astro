@@ -1,0 +1,105 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import Icon from '../../../components/Icon.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { langPaths, t, url, ui } from '../../../i18n.js';
+import { products, categories, applications } from '../../../data/content.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const count = (id: string) => products.filter((p) => p.category === id).length;
+---
+<Base lang={lang} path="/products/" title={t(ui.nav.products, lang)} description={ar ? 'كتالوج منتجات مجموعة المهيلب: خرسانة جاهزة، بلوك، إنترلوك، بردورات، بلاط، خرسانة سابقة الصب، ركام وخدمات فنية.' : 'Al-Muhaylib product catalogue: ready-mix, blocks, interlock, curbstones, tiles, precast, aggregates and technical services.'}>
+  <PageHero lang={lang} image="products-still" eyebrow={ar ? `${products.length} منتجًا وخدمة` : `${products.length} products & services`} title={ar ? 'كتالوج المنتجات.' : 'Product catalogue.'} lead={ar ? 'كل منتج هنا ورد في الموقعين الرسميين أو في نطاق شهادات المجموعة. لا نعرض أرقام مقاومة أو مقاسات لم تنشرها المجموعة — تُحدَّد عند طلب التسعير.' : 'Every product here appears on the official websites or within the scope of the group’s certificates. Strength figures or sizes not published by the group are not shown — they are confirmed when quoting.'} crumbs={[[url(lang, '/products/'), t(ui.nav.products, lang)]]} />
+
+  <section class="section surface-ink" style="padding-block-start:var(--s-7)">
+    <div class="wrap catalog" data-catalog>
+      <aside class="filters" aria-label={ar ? 'تصفية المنتجات' : 'Filter products'}>
+        <div class="search">
+          <Icon name="search" />
+          <label class="sr-only" for="q">{ar ? 'ابحث في المنتجات' : 'Search products'}</label>
+          <input id="q" type="search" placeholder={ar ? 'ابحث: بلوك، إنترلوك…' : 'Search: block, interlock…'} data-search autocomplete="off" />
+        </div>
+        <fieldset>
+          <legend>{ar ? 'الفئة' : 'Category'}</legend>
+          <div class="chips" role="group">
+            <button type="button" class="chip" data-filter-cat="all" aria-pressed="true">{ar ? 'الكل' : 'All'} <span class="n">{products.length}</span></button>
+            {categories.map((c) => <button type="button" class="chip" data-filter-cat={c.id} aria-pressed="false">{t(c, lang)} <span class="n">{count(c.id)}</span></button>)}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{ar ? 'الاستخدام' : 'Application'}</legend>
+          <div class="chips" role="group">
+            {applications.map((a) => <button type="button" class="chip" data-filter-app={a.id} aria-pressed="false">{t(a, lang)}</button>)}
+          </div>
+        </fieldset>
+        <p class="note">{ar ? 'أضف المنتجات إلى قائمة التسعير ثم أرسلها كطلب واحد من صفحة طلب عرض السعر.' : 'Add products to your quote list, then send them as one request from the quote page.'}</p>
+      </aside>
+      <div>
+        <div class="results-bar">
+          <p aria-live="polite"><span data-count>{products.length}</span> {ar ? 'نتيجة' : 'results'}</p>
+          <button type="button" class="link-line" data-reset hidden style="background:none;border:0;padding:0">{ar ? 'مسح التصفية' : 'Clear filters'}</button>
+        </div>
+        <div class="p-grid" data-grid>
+          {products.map((p) => <ProductCard lang={lang} p={p} />)}
+        </div>
+        <div class="empty-state" data-empty hidden>
+          <p>{ar ? 'لا توجد منتجات مطابقة. جرّب فئة أخرى أو امسح البحث.' : 'No matching products. Try another category or clear the search.'}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>
+<script>
+  import { gsap } from 'gsap';
+  import { Flip } from 'gsap/Flip';
+  gsap.registerPlugin(Flip);
+  const root = document.querySelector('[data-catalog]') as HTMLElement;
+  const cards = [...root.querySelectorAll<HTMLElement>('.p-card')];
+  const search = root.querySelector<HTMLInputElement>('[data-search]')!;
+  const countEl = root.querySelector('[data-count]')!;
+  const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+  const reset = root.querySelector<HTMLElement>('[data-reset]')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const params = new URLSearchParams(location.search);
+  let cat = params.get('cat') || 'all';
+  const apps = new Set<string>(params.get('app')?.split(',').filter(Boolean) || []);
+  search.value = params.get('q') || '';
+
+  function apply(animate = true) {
+    const q = search.value.trim().toLowerCase();
+    const state = animate && !reduce ? Flip.getState(cards) : null;
+    let n = 0;
+    for (const c of cards) {
+      const ok = (cat === 'all' || c.dataset.cat === cat) && [...apps].every((a) => c.dataset.apps!.split(' ').includes(a)) && (!q || c.dataset.name!.includes(q));
+      c.hidden = !ok;
+      if (ok) n++;
+    }
+    countEl.textContent = String(n);
+    empty.hidden = n > 0;
+    reset.hidden = cat === 'all' && !apps.size && !q;
+    root.querySelectorAll<HTMLElement>('[data-filter-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterCat === cat)));
+    root.querySelectorAll<HTMLElement>('[data-filter-app]').forEach((b) => b.setAttribute('aria-pressed', String(apps.has(b.dataset.filterApp!))));
+    if (state) Flip.from(state, { duration: 0.6, ease: 'expo.out', absolute: true, scale: true, onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5 }), onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.94, duration: 0.3 }) });
+    const u = new URL(location.href);
+    cat === 'all' ? u.searchParams.delete('cat') : u.searchParams.set('cat', cat);
+    apps.size ? u.searchParams.set('app', [...apps].join(',')) : u.searchParams.delete('app');
+    q ? u.searchParams.set('q', q) : u.searchParams.delete('q');
+    history.replaceState(null, '', u);
+  }
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const c = t.closest<HTMLElement>('[data-filter-cat]');
+    const a = t.closest<HTMLElement>('[data-filter-app]');
+    if (c) { cat = c.dataset.filterCat!; apply(); }
+    if (a) { const id = a.dataset.filterApp!; apps.has(id) ? apps.delete(id) : apps.add(id); apply(); }
+    if (t.closest('[data-reset]')) { cat = 'all'; apps.clear(); search.value = ''; apply(); }
+  });
+  let timer: number;
+  search.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(() => apply(), 160); });
+  apply(false);
+</script>

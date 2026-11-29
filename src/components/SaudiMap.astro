@@ -1,0 +1,131 @@
+---
+import map from '../data/map.generated.json';
+import { factories, crushers, regions as regionMeta, headOffice } from '../data/factories.js';
+import { ui, t, url } from '../i18n.js';
+import Icon from './Icon.astro';
+interface Props { lang: 'ar' | 'en'; compact?: boolean; }
+const { lang, compact = false } = Astro.props;
+const active = new Set(Object.keys(regionMeta));
+const facBy = (iso: string) => factories.filter((f) => f.region === iso);
+const crBy = (iso: string) => crushers.filter((c) => c.region === iso);
+const srcName = (s: string) => (s === 'S1' ? 'mgcgroup-sa.com' : s === 'S2' ? 'almuhailibgroup.com.sa' : 'Profile');
+const order = ['SA-05', 'SA-01', 'SA-04', 'SA-03', 'SA-07', 'SA-06'];
+const serviceName: Record<string, { ar: string; en: string }> = {
+  'ready-mix-concrete': { ar: 'خرسانة جاهزة', en: 'Ready-mix' },
+  'cement-blocks': { ar: 'بلوك', en: 'Blocks' },
+  'cement-products': { ar: 'منتجات أسمنتية', en: 'Cement products' },
+  precast: { ar: 'خرسانة سابقة الصب', en: 'Precast' },
+};
+// label nudges (map units) so labels don't sit on top of pins
+const nudge: Record<string, [number, number]> = { 'SA-05': [-6, -34], 'SA-01': [30, 40], 'SA-04': [0, 30], 'SA-03': [-20, 40], 'SA-07': [20, 40], 'SA-06': [0, 0] };
+const hasExtras = (iso: string) => facBy(iso).length + crBy(iso).length;
+---
+<div class="atlas" data-atlas data-lang={lang}>
+  <div class="atlas__stage" data-stage>
+    <div class="atlas__legend" aria-hidden="true">
+      <span><i style="background:var(--mgc-red)"></i>{lang === 'ar' ? 'مصنع — موقع من رابط الخرائط الرسمي' : 'Plant — official map link'}</span>
+      <span><i style="background:var(--ink);border:2px solid var(--mgc-red)"></i>{lang === 'ar' ? 'مصنع — موقع تقريبي (المدينة)' : 'Plant — approximate (city)'}</span>
+      <span><i style="background:#fff;border-radius:1px"></i>{lang === 'ar' ? 'الإدارة العامة' : 'Head office'}</span>
+    </div>
+    <svg class="atlas__svg" viewBox={map.viewBox} role="group" aria-label={lang === 'ar' ? 'خريطة مناطق المملكة ومصانع المجموعة' : 'Map of Saudi regions and group plants'} data-svg>
+      <g data-viewport>
+        <path class="country" d={map.country} />
+        {map.regions.map((r) => {
+          const isActive = active.has(r.iso);
+          const factoryCount = facBy(r.iso).length;
+          const cls = isActive ? (factoryCount ? 'region active' : 'region crusher-only') : 'region';
+          return (
+            <path class={cls} d={r.d} data-iso={r.iso} data-bbox={r.bbox.join(',')} data-name={lang === 'ar' ? r.ar : r.en}
+              data-count={isActive ? `${factoryCount} ${lang === 'ar' ? 'مصنع' : 'plants'} · ${crBy(r.iso).length} ${lang === 'ar' ? 'كسارة' : 'crushers'}` : (lang === 'ar' ? 'لا توجد مصانع منشورة' : 'No published plants')}
+              tabindex={isActive ? 0 : undefined} role={isActive ? 'button' : undefined}
+              aria-label={isActive ? `${lang === 'ar' ? r.ar : r.en}: ${factoryCount} ${lang === 'ar' ? 'مصنع' : 'plants'}` : undefined} />
+          );
+        })}
+        {map.regions.map((r) => {
+          const n = nudge[r.iso] || [0, 0];
+          return <text class:list={['label', { muted: !active.has(r.iso) }]} x={r.cx + n[0]} y={r.cy + n[1]} data-base-size={active.has(r.iso) ? 13 : 11}>{lang === 'ar' ? r.ar.replace('منطقة ', '') : r.en}</text>;
+        })}
+        <g class="hq" data-hq transform={`translate(${map.hq[0]} ${map.hq[1]})`}><rect x="-5" y="-5" width="10" height="10" data-r="5" /></g>
+        {map.points.map((p) => {
+          const f = factories.find((x) => x.slug === p.slug)!;
+          return (
+            <g class:list={['pin', { city: p.precision === 'city' }]} data-pin={p.slug} data-region={p.region} transform={`translate(${p.xy[0]} ${p.xy[1]})`} tabindex="0" role="button"
+              aria-label={`${t(f.name, lang)} — ${p.precision === 'city' ? t(ui.approx, lang) : t(ui.exact, lang)}`} data-name={t(f.name, lang)} data-count={p.precision === 'city' ? t(ui.approx, lang) : t(ui.exact, lang)}>
+              <circle class="pulse" r="5" data-r="5" />
+              <circle class="core" r="5" data-r="5" />
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+    <div class="atlas__tip" data-tip role="tooltip"><b></b><span></span></div>
+    <div class="atlas__controls">
+      <button type="button" data-zoom="in" aria-label={lang === 'ar' ? 'تكبير' : 'Zoom in'}>+</button>
+      <button type="button" data-zoom="out" aria-label={lang === 'ar' ? 'تصغير' : 'Zoom out'}>−</button>
+      <button type="button" data-zoom="reset" aria-label={lang === 'ar' ? 'عرض المملكة كاملة' : 'Show whole Kingdom'}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
+    </div>
+    <p class="atlas__attr">{lang === 'ar' ? 'حدود المناطق: Natural Earth (ملكية عامة) — حدود توضيحية مبسّطة' : 'Region boundaries: Natural Earth (public domain) — simplified, illustrative'}</p>
+  </div>
+
+  <aside class="atlas__panel" data-panel aria-live="polite">
+    <section data-region-panel="overview">
+      <header>
+        <p class="eyebrow">{lang === 'ar' ? 'شبكة الإنتاج' : 'Production network'}</p>
+        <h3 class="mt-s">{lang === 'ar' ? 'اختر منطقة لعرض مصانعها' : 'Select a region to see its plants'}</h3>
+        <p class="dim mt-s" style="font-size:var(--fs-small)">{lang === 'ar' ? `${factories.length} مصنعًا و${crushers.length} كسارات وردت بالاسم في الموقعين الرسميين.` : `${factories.length} plants and ${crushers.length} crushers are named on the two official websites.`}</p>
+      </header>
+      <div class="scroll">
+        <ul class="region-list">
+          {order.map((iso) => (
+            <li><button type="button" data-select-region={iso}><span>{t(regionMeta[iso], lang)}</span><span class="count">{facBy(iso).length} · {crBy(iso).length}</span></button></li>
+          ))}
+        </ul>
+        <div class="fac">
+          <h4>{t(headOffice.name, lang)}</h4>
+          <p class="addr">{t(headOffice.address, lang)}</p>
+          <div class="phones"><a class="phone-link" href="tel:+966573797615"><Icon name="phone" />+966 57 379 7615</a><a class="phone-link" href={headOffice.maps} target="_blank" rel="noopener"><Icon name="pin" />{t(ui.openMaps, lang)}</a></div>
+        </div>
+        {!compact && crushers.filter((c) => !c.region).map((c) => (
+          <div class="fac"><h4>{t(c.name, lang)}</h4><p class="addr">{lang === 'ar' ? 'لم تُحدَّد المنطقة الإدارية في المصدر' : 'Administrative region not stated in the source'}</p><div class="phones"><a class="phone-link" href={`tel:${c.phones[0].number}`}><Icon name="phone" />{c.phones[0].number}</a></div></div>
+        ))}
+      </div>
+    </section>
+    {order.map((iso) => (
+      <section data-region-panel={iso} hidden>
+        <header>
+          <button type="button" class="panel-back" data-select-region="overview"><Icon name="back" />{lang === 'ar' ? 'كل المناطق' : 'All regions'}</button>
+          <h3>{t(regionMeta[iso], lang)}</h3>
+          <p class="dim" style="font-size:var(--fs-small)">{facBy(iso).length} {lang === 'ar' ? 'مصنع' : 'plants'} · {crBy(iso).length} {lang === 'ar' ? 'كسارة' : 'crushers'}</p>
+        </header>
+        <div class="scroll">
+          {facBy(iso).map((f) => (
+            <article class="fac" data-fac={f.slug}>
+              <h4><a href={url(lang, `/factories/${f.slug}/`)}>{t(f.name, lang)}</a></h4>
+              <p class="addr">{t(f.address, lang)}</p>
+              <div class="meta">
+                <span class:list={['tag', { 'tag--ok': f.precision === 'exact' }]}>{f.precision === 'exact' ? t(ui.exact, lang) : f.precision === 'city' ? t(ui.approx, lang) : t(ui.noPin, lang)}</span>
+                {f.services.map((s) => <span class="tag">{t(serviceName[s], lang)}</span>)}
+                {f.licensed && <span class="tag tag--red">SASO</span>}
+              </div>
+              <div class="phones">
+                {f.phones.map((p) => <a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{p.number}<span class="src-tag">{srcName(p.src)}</span></a>)}
+                {f.maps && <a class="phone-link" href={f.maps} target="_blank" rel="noopener"><Icon name="pin" />{t(ui.openMaps, lang)}</a>}
+              </div>
+            </article>
+          ))}
+          {crBy(iso).map((c) => (
+            <article class="fac">
+              <h4>{t(c.name, lang)}</h4>
+              <div class="meta"><span class="tag">{lang === 'ar' ? 'كسارة' : 'Crusher'}</span><span class="tag">{t(ui.noPin, lang)}</span></div>
+              <div class="phones">{c.phones.map((p) => <a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{p.number}<span class="src-tag">{srcName(p.src)}</span></a>)}</div>
+            </article>
+          ))}
+          {!hasExtras(iso) && <p class="dim">—</p>}
+        </div>
+      </section>
+    ))}
+  </aside>
+</div>
+<script>
+  import '../scripts/map.js';
+</script>

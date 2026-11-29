@@ -1,0 +1,98 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import SaudiMap from '../../../components/SaudiMap.astro';
+import Img from '../../../components/Img.astro';
+import Icon from '../../../components/Icon.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { langPaths, t, url, ui, asset } from '../../../i18n.js';
+import { factories, crushers, regions } from '../../../data/factories.js';
+import { largePath } from '../../../data/media.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const order = ['SA-05', 'SA-01', 'SA-04', 'SA-03', 'SA-07', 'SA-06'];
+const srcName = (s: string) => (s === 'S1' ? 'mgcgroup-sa.com' : s === 'S2' ? 'almuhailibgroup.com.sa' : 'Profile');
+---
+<Base lang={lang} path="/factories/" title={t(ui.nav.factories, lang)} description={ar ? 'خريطة تفاعلية لمصانع وكسارات مجموعة المهيلب في مناطق المملكة مع أرقام التواصل.' : 'Interactive map of Al-Muhaylib plants and crushers across Saudi regions, with contact numbers.'}>
+  <PageHero lang={lang} image="plant-mgc" eyebrow={ar ? `${factories.length} مصنعًا · ${crushers.length} كسارات` : `${factories.length} plants · ${crushers.length} crushers`} title={ar ? 'المصانع والفروع.' : 'Plants & branches.'} lead={ar ? 'شبكة إنتاج في القصيم والرياض والشرقية والمدينة المنورة وتبوك ونيوم، بالإضافة إلى مصانع متنقلة تمكّن المجموعة من التواجد في أي منطقة حسب حاجة المشروع.' : 'A production network across Al-Qassim, Riyadh, the Eastern Province, Al-Madinah, Tabuk and NEOM — plus mobile plants that let the group set up wherever a project needs it.'} crumbs={[[url(lang, '/factories/'), t(ui.nav.factories, lang)]]} />
+
+  <section class="section surface-ink" style="padding-block-start:var(--s-6)">
+    <div class="wrap">
+      <SaudiMap lang={lang} />
+      <div class="note mt-m">
+        {ar ? 'منهجية الخريطة: الدبابيس الحمراء مأخوذة من روابط خرائط Google المنشورة في الموقعين الرسميين. الدبابيس المفرغة تمثّل مصانع نُشر لها عنوان مدينة فقط، فوُضعت على مركز المدينة. المصانع التي لم يُنشر موقعها تظهر في القائمة دون دبوس. وعند اختلاف أرقام التواصل بين الموقعين نعرض الرقمين مع مصدر كل منهما.' : 'Map method: solid pins come from the Google Maps links published on the official websites. Hollow pins are plants published with a city-level address only, placed on the city centre. Plants without a published location appear in the list without a pin. Where the two websites list different numbers, both are shown with their source.'}
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-ink2">
+    <div class="wrap">
+      <div class="head-row"><div><p class="eyebrow">{ar ? 'الدليل الكامل' : 'Full directory'}</p><h2 class="reveal-words mt-s">{ar ? 'كل المصانع حسب المنطقة.' : 'Every plant by region.'}</h2></div></div>
+      {order.map((iso) => {
+        const fs = factories.filter((f) => f.region === iso);
+        const cs = crushers.filter((c) => c.region === iso);
+        return (
+          <div class="mt-l" id={`r-${iso}`}>
+            <div class="flex between" style="border-block-end:2px solid var(--mgc-red);padding-block-end:var(--s-3)">
+              <h3 style="font-size:var(--fs-h4)">{t(regions[iso], lang)}</h3>
+              <span class="mono-label">{fs.length} {ar ? 'مصنع' : 'plants'} · {cs.length} {ar ? 'كسارة' : 'crushers'}</span>
+            </div>
+            <div class="p-grid mt-m">
+              {fs.map((f) => (
+                <article class="p-card" style="grid-template-rows:auto">
+                  <span class="light" aria-hidden="true"></span>
+                  <div class="p-card__body">
+                    <span class="mono-label">{t(f.city, lang)}</span>
+                    <h4 class="p-card__title"><a href={url(lang, `/factories/${f.slug}/`)}>{t(f.name, lang)}</a></h4>
+                    <p class="p-card__sum">{t(f.address, lang)}</p>
+                    <div class="flex" style="gap:6px"><span class:list={['tag', { 'tag--ok': f.precision === 'exact' }]}>{f.precision === 'exact' ? t(ui.exact, lang) : f.precision === 'city' ? t(ui.approx, lang) : t(ui.noPin, lang)}</span>{f.onlyS2 && <span class="tag">{ar ? 'ورد في almuhailibgroup.com.sa فقط' : 'Listed on almuhailibgroup.com.sa only'}</span>}</div>
+                    <div class="p-card__foot" style="position:relative;z-index:2;flex-wrap:wrap;justify-content:flex-start">
+                      {f.phones.map((p) => <a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{p.number}<span class="src-tag">{srcName(p.src)}</span></a>)}
+                    </div>
+                  </div>
+                </article>
+              ))}
+              {cs.map((c) => (
+                <article class="p-card" style="grid-template-rows:auto;background:transparent">
+                  <div class="p-card__body">
+                    <span class="mono-label">{ar ? 'كسارة' : 'Crusher'}</span>
+                    <h4 class="p-card__title">{t(c.name, lang)}</h4>
+                    <div class="p-card__foot" style="justify-content:flex-start">{c.phones.map((p) => <a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{p.number}<span class="src-tag">{srcName(p.src)}</span></a>)}</div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <div class="mt-l">
+        <h3 style="font-size:var(--fs-h4)">{ar ? 'كسارات دون منطقة محددة في المصدر' : 'Crushers without a stated region'}</h3>
+        <div class="flex mt-s">{crushers.filter((c) => !c.region).map((c) => <span class="tag" style="font-size:var(--fs-small);padding:8px 12px">{t(c.name, lang)} · <span class="ltr">{c.phones[0].number}</span></span>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-concrete">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">{ar ? 'ملاحظة للمراجعة' : 'Review note'}</p>
+        <h2 style="font-size:var(--fs-h3)">{ar ? 'اختلافات بين المصدرين.' : 'Differences between the two sources.'}</h2>
+        <ul class="ticks">
+          <li>{ar ? 'يذكر الإنفوجرافيك الرسمي 15 مصنعًا و6 كسارات، بينما ورد بالاسم 12 مصنعًا و7 كسارات.' : 'The official infographic states 15 plants and 6 crushers; 12 plants and 7 crushers are named individually.'}</li>
+          <li>{ar ? 'مصنع نيوم مذكور في almuhailibgroup.com.sa فقط، ومصانع السلي وملهم ومدن تبوك في mgcgroup-sa.com فقط.' : 'The NEOM plant appears only on almuhailibgroup.com.sa; Al-Sulay, Mulham and MODON Tabuk only on mgcgroup-sa.com.'}</li>
+          <li>{ar ? 'أرقام التواصل لعدة مصانع مختلفة بين الموقعين — تُعرض كلها مع المصدر لحين اعتماد رقم موحد.' : 'Contact numbers for several plants differ between the sites — all are shown with their source until one is confirmed.'}</li>
+        </ul>
+      </div>
+      <figure class="media-frame">
+        <button type="button" class="zoomable" data-full={asset(largePath('coverage-infographic'))} data-caption={ar ? 'إنفوجرافيك مواقع العمل — من الموقع الرسمي' : 'Locations infographic — from the official site'} aria-label={ar ? 'تكبير الإنفوجرافيك' : 'Enlarge infographic'}>
+          <Img k="coverage-infographic" lang={lang} sizes="(min-width:900px) 50vw, 92vw" />
+          <span class="zoom-hint"><Icon name="zoom" /></span>
+        </button>
+        <figcaption class="credit">{t(ui.official, lang)}</figcaption>
+      </figure>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>

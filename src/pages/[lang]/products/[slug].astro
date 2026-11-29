@@ -1,0 +1,109 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Img from '../../../components/Img.astro';
+import Icon from '../../../components/Icon.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { LANGS, t, url, ui, asset } from '../../../i18n.js';
+import { products, categories, applications } from '../../../data/content.js';
+import { factories, regions } from '../../../data/factories.js';
+import { media, largePath } from '../../../data/media.js';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => products.map((p) => ({ params: { lang, slug: p.slug }, props: { p } })));
+}
+const { p } = Astro.props as any;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const cat = categories.find((c) => c.id === p.category)!;
+const serviceKey = p.category === 'concrete' ? 'ready-mix-concrete' : p.category === 'blocks' ? 'cement-blocks' : p.category === 'precast' ? 'precast' : null;
+const plants = serviceKey ? factories.filter((f) => f.services.includes(serviceKey) || (p.category === 'blocks' && f.services.includes('cement-products'))) : [];
+const related = products.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 3);
+const more = related.length ? related : products.filter((x) => x.featured && x.slug !== p.slug).slice(0, 3);
+const srcLabel = (s: string) => s === 'CERT' ? (ar ? 'رخصة SASO المنشورة' : 'published SASO licence') : s;
+const unitName: Record<string, any> = { m3: { ar: 'متر مكعب', en: 'cubic metres' }, pcs: { ar: 'قطعة', en: 'pieces' }, m2: { ar: 'متر مربع', en: 'square metres' }, ton: { ar: 'طن', en: 'tonnes' }, service: { ar: 'خدمة', en: 'service' } };
+---
+<Base lang={lang} path={`/products/${p.slug}/`} title={t(p.name, lang)} description={t(p.summary, lang)}>
+  <section class="page-hero blueprint" style="padding-block-end:var(--s-7)">
+    <div class="wrap">
+      <nav aria-label={ar ? 'مسار التنقل' : 'Breadcrumb'}>
+        <ol class="crumbs">
+          <li><a href={url(lang, '/')}>{t(ui.nav.home, lang)}</a></li>
+          <li><a href={url(lang, '/products/')}>{t(ui.nav.products, lang)}</a></li>
+          <li><a href={url(lang, `/products/?cat=${p.category}`)}>{t(cat, lang)}</a></li>
+          <li><span aria-current="page">{t(p.name, lang)}</span></li>
+        </ol>
+      </nav>
+      <div class="split" style="align-items:end">
+        <div class="stack">
+          <p class="eyebrow">{t(cat, lang)}</p>
+          <h1 class="reveal-words" style="font-size:var(--fs-h1)">{t(p.name, lang)}</h1>
+          <p class="lead fade-up">{t(p.summary, lang)}</p>
+          <div class="flex fade-up">
+            <button class="add-quote btn--sm" type="button" data-slug={p.slug} aria-pressed="false" style="min-block-size:52px;padding-inline:1.2em">
+              <Icon name="plus" class="off" /><span class="off">{t(ui.addToQuote, lang)}</span><Icon name="check" class="on" /><span class="on">{t(ui.inQuote, lang)}</span>
+            </button>
+            <a class="btn btn--red magnetic" href={url(lang, `/quote/?p=${p.slug}`)}>{ar ? 'اطلب عرض سعر لهذا المنتج' : 'Request a quote for this'} <Icon name="arrow" class="arrow" /></a>
+          </div>
+        </div>
+        <div class="gallery-grid" style="grid-template-columns:repeat(2,1fr)">
+          {p.images.map((k: string, i: number) => (
+            <button type="button" class="zoomable media-frame" data-full={asset(largePath(k))} data-group="pgal" data-caption={`${t(media[k].alt, lang)} — ${media[k].kind === 'illustrative' ? t(ui.illustrative, lang) : t(ui.official, lang)}`} data-alt={t(media[k].alt, lang)} style={i === 0 ? 'grid-column:1/-1' : ''} aria-label={(ar ? 'تكبير الصورة: ' : 'Enlarge image: ') + t(media[k].alt, lang)}>
+              <span class="fill" style={`display:block;aspect-ratio:${i === 0 ? '16/10' : '1'}`}><Img k={k} lang={lang} sizes="(min-width:900px) 45vw, 92vw" eager={i === 0} /></span>
+              <span class="zoom-hint"><Icon name="zoom" /></span>
+            </button>
+          ))}
+          <p class="credit" style="grid-column:1/-1">{p.images.some((k: string) => media[k].kind === 'illustrative') ? (ar ? 'تتضمن صورًا توضيحية — لا تمثل منتجات المجموعة بعينها.' : 'Includes illustrative images — not specific MGC products.') : t(ui.official, lang)}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-concrete">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">{ar ? 'نظرة عامة' : 'Overview'}</p>
+        {p.body.map((b: any) => <p class="lead">{t(b, lang)}</p>)}
+        <p class="credit"><a class="link-line" href={p.source} target="_blank" rel="noopener">{t(ui.source, lang)}: {new URL(p.source).host} ↗</a></p>
+      </div>
+      <div class="stack">
+        <div>
+          <h2 style="font-size:var(--fs-h4)">{ar ? 'الاستخدامات' : 'Applications'}</h2>
+          <ul class="ticks mt-s">{p.uses.map((u: any) => <li>{t(u, lang)}</li>)}</ul>
+        </div>
+        <div>
+          <h2 style="font-size:var(--fs-h4)">{ar ? 'المزايا المنشورة' : 'Published advantages'}</h2>
+          <ul class="ticks mt-s">{p.features.map((u: any) => <li>{t(u, lang)}</li>)}</ul>
+        </div>
+        <div class="flex">{p.apps.map((a: string) => <span class="tag">{t(applications.find((x) => x.id === a), lang)}</span>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-ink">
+    <div class="wrap">
+      <div class="head-row"><div><p class="eyebrow">{ar ? 'البيانات الفنية' : 'Technical data'}</p><h2 class="mt-s">{ar ? 'ما نشرته المجموعة فقط.' : 'Only what the group has published.'}</h2></div></div>
+      <dl class="specs">
+        {p.specs.map((s: any) => <div><dt>{t(s.k, lang)}</dt><dd>{t(s.v, lang)}</dd><span class="src-tag">{srcLabel(s.src)}</span></div>)}
+        {p.unit !== 'service' && <div><dt>{ar ? 'وحدة التسعير في النموذج' : 'Quote unit in the form'}</dt><dd>{t(unitName[p.unit], lang)}</dd><span class="src-tag">{ar ? 'افتراض للنموذج' : 'form assumption'}</span></div>}
+        {p.sizes && <div><dt>{ar ? 'المقاسات / الدرجات' : 'Sizes / grades'}</dt><dd>{t(p.sizes, lang)}</dd><span class="src-tag">—</span></div>}
+      </dl>
+      {!p.specs.length && <p class="note mt-m">{ar ? 'لم تنشر المجموعة بيانات فنية لهذا المنتج. تُضاف الجداول الفنية بعد اعتمادها من الإدارة الفنية.' : 'The group has not published technical data for this product. Technical tables can be added once approved by the technical department.'}</p>}
+
+      {plants.length > 0 && (
+        <div class="mt-l">
+          <h2 style="font-size:var(--fs-h4)">{ar ? 'مصانع ورد اسمها مرتبطًا بهذا المنتج' : 'Plants named in connection with this product'}</h2>
+          <div class="flex mt-s">{plants.map((f) => <a class="tag" style="font-size:var(--fs-small);padding:8px 12px" href={url(lang, `/factories/${f.slug}/`)}><Icon name="pin" />{t(f.name, lang)} · {t(regions[f.region], lang)}</a>)}</div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section surface-ink2">
+    <div class="wrap">
+      <div class="head-row"><div><p class="eyebrow">{ar ? 'منتجات مرتبطة' : 'Related'}</p><h2 class="mt-s">{ar ? 'قد تحتاج أيضًا' : 'You may also need'}</h2></div><a class="btn btn--ghost" href={url(lang, '/products/')}>{t(ui.viewAll, lang)} <Icon name="arrow" class="arrow" /></a></div>
+      <div class="p-grid">{more.map((x) => <ProductCard lang={lang} p={x} />)}</div>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>

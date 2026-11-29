@@ -1,0 +1,69 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Img from '../../../components/Img.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { langPaths, t, url, ui, asset } from '../../../i18n.js';
+import { certificates, company, capabilities } from '../../../data/content.js';
+import { largePath } from '../../../data/media.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const groups = [
+  { k: 'iso', t: { ar: 'أنظمة الإدارة (ISO)', en: 'Management systems (ISO)' } },
+  { k: 'saso', t: { ar: 'علامة الجودة السعودية (SASO)', en: 'Saudi Quality Mark (SASO)' } },
+  { k: 'calibration', t: { ar: 'شهادات معايرة معدات المختبر والمحطة', en: 'Lab & plant equipment calibration' } },
+  { k: 'letter', t: { ar: 'خطابات رسمية', en: 'Official letters' } },
+];
+const tx = (v: any) => (typeof v === 'string' ? v : t(v, lang));
+---
+<Base lang={lang} path="/quality/" title={t(ui.nav.quality, lang)} description={ar ? 'شهادات ISO 14001 و ISO 45001 ورخصة علامة الجودة SASO وشهادات المعايرة المنشورة لمجموعة المهيلب.' : 'ISO 14001, ISO 45001, SASO Quality Mark licence and calibration certificates published by Al-Muhaylib Group.'}>
+  <PageHero lang={lang} image="lab" eyebrow={ar ? 'الجودة والاعتمادات' : 'Quality & certification'} title={ar ? 'جودة تُثبت بالوثيقة.' : 'Quality you can verify.'} lead={t(company.qualityText, lang)} crumbs={[[url(lang, '/quality/'), t(ui.nav.quality, lang)]]} />
+  {groups.map((g, gi) => {
+    const items = certificates.filter((c) => c.kind === g.k);
+    return (
+      <section class:list={['section', gi % 2 ? 'surface-ink2' : 'surface-concrete']} style="padding-block:var(--s-8)">
+        <div class="wrap">
+          <div class="head-row"><div><p class="eyebrow">{String(gi + 1).padStart(2, '0')}</p><h2 class="mt-s" style="font-size:var(--fs-h3)">{t(g.t, lang)}</h2></div><span class="mono-label">{items.length} {ar ? 'وثيقة' : 'documents'}</span></div>
+          <div class="certs">
+            {items.map((c) => (
+              <button type="button" class="cert tilt" data-full={asset(largePath(c.image))} data-group={`q-${g.k}`} data-caption={`${t(c.title, lang)}${c.number ? ' — ' + c.number : ''}`} data-alt={t(c.title, lang)}>
+                <span class="cert__img"><Img k={c.image} lang={lang} sizes="(min-width:1000px) 22vw, 45vw" alt={t(c.title, lang)} /></span>
+                <span class="cert__body">
+                  <b>{t(c.title, lang)}</b>
+                  <small>{tx(c.issuer)}</small>
+                  {c.number && <small>No. {c.number}</small>}
+                  {c.dates && <small>{t(c.dates, lang)}</small>}
+                  <small style="font-family:inherit">{t(c.scope, lang)}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+  <section class="section surface-ink">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">{ar ? 'ملاحظات للمراجعة' : 'Review notes'}</p>
+        <h2 style="font-size:var(--fs-h3)">{ar ? 'ما لم نعرضه، ولماذا.' : 'What we did not show, and why.'}</h2>
+      </div>
+      <ul class="ticks">
+        <li>{ar ? 'يذكر الموقع الرسمي «50+ شهادة جودة»، والمنشور منها كصور 15 وثيقة معروضة هنا.' : 'The official site cites “50+ quality certificates”; 15 documents are published as images and shown here.'}</li>
+        <li>{ar ? 'يظهر شعار ISO 9001 في الموقع الرسمي دون نشر الشهادة نفسها، لذلك لم ندرجه ضمن الشهادات.' : 'An ISO 9001 badge appears on the official site but the certificate itself is not published, so it is not listed.'}</li>
+        <li>{ar ? 'يُنصح برفع ملفات PDF أصلية للشهادات مع روابط تحقق الجهات المانحة قبل الإطلاق.' : 'Uploading original certificate PDFs with issuer verification links is recommended before launch.'}</li>
+      </ul>
+    </div>
+  </section>
+  <section class="section surface-ink2">
+    <div class="wrap">
+      <div class="head-row"><div><p class="eyebrow">{ar ? 'ضبط الجودة في الإنتاج' : 'Quality in production'}</p><h2 class="mt-s">{ar ? 'من المحجر إلى المختبر.' : 'From quarry to lab.'}</h2></div></div>
+      <div class="pillars" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))">
+        {capabilities.map((c, i) => <div class="pillar fade-up"><span class="n">{String(i + 1).padStart(2, '0')}</span><h3>{t(c.t, lang)}</h3><p>{t(c.d, lang)}</p></div>)}
+      </div>
+    </div>
+  </section>
+  <CtaBand lang={lang} />
+</Base>

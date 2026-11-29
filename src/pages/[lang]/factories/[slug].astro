@@ -1,0 +1,121 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { LANGS, t, url, ui } from '../../../i18n.js';
+import { factories, crushers, regions } from '../../../data/factories.js';
+import { products } from '../../../data/content.js';
+import map from '../../../data/map.generated.json';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => factories.map((f) => ({ params: { lang, slug: f.slug }, props: { f } })));
+}
+const { f } = Astro.props as any;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const point = map.points.find((p) => p.slug === f.slug);
+const region = map.regions.find((r) => r.iso === f.region)!;
+const [x0, y0, x1, y1] = region.bbox;
+const pad = 60;
+const vb = `${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2}`;
+const k = (x1 - x0 + pad * 2) / 1000;
+const siblings = factories.filter((x) => x.region === f.region && x.slug !== f.slug);
+const regionCrushers = crushers.filter((c) => c.region === f.region);
+const srcName = (s: string) => (s === 'S1' ? 'mgcgroup-sa.com' : s === 'S2' ? 'almuhailibgroup.com.sa' : 'Profile');
+const serviceProducts: Record<string, string[]> = { 'ready-mix-concrete': ['ready-mix-concrete'], 'cement-blocks': ['hollow-block', 'solid-block'], 'cement-products': [], precast: ['new-jersey-barriers', 'safety-barriers', 'battery-rooms', 'light-pole-bases'] };
+const serviceName: Record<string, any> = { 'ready-mix-concrete': { ar: 'خرسانة جاهزة', en: 'Ready-mix concrete' }, 'cement-blocks': { ar: 'بلوك أسمنتي', en: 'Cement blocks' }, 'cement-products': { ar: 'منتجات أسمنتية', en: 'Cement products' }, precast: { ar: 'خرسانة سابقة الصب', en: 'Precast concrete' } };
+const serviceEvidence: Record<string, any> = {
+  'buraydah-south': { ar: 'اسم الموقع في رابط الخرائط الرسمي: «مصنع المهيلب للبلك والخرسانة الجاهزة».', en: 'Name on the official map link: “Al-Muhailib Block & Ready-Mix Plant”.' },
+  'buraydah-almanar': { ar: 'اسم الموقع في رابط الخرائط الرسمي: «AL-MUHEILEB BLOCK FACTORY».', en: 'Name on the official map link: “AL-MUHEILEB BLOCK FACTORY”.' },
+  unaizah: { ar: 'اسم الموقع في رابط الخرائط الرسمي: «مصنع المهيلب للأسمنت والخرسانة».', en: 'Name on the official map link: “Al-Muhailib Cement & Concrete Plant”.' },
+  bukayriyah: { ar: 'اسم الموقع في رابط الخرائط الرسمي: «شركة مصانع المهيلب للخرسانة الجاهزة والمنتجات الإسمنتية».', en: 'Name on the official map link: “Al-Muhailib Ready-Mix & Cement Products Plants”.' },
+  'riyadh-sulay': { ar: 'رخصة علامة الجودة (SASO) تشمل محطة الرياض للخرسانة جاهزة الخلط، وشهادات المعايرة صادرة لموقع السلي.', en: 'The SASO Quality Mark licence covers the Riyadh ready-mix station; calibration certificates are issued for the Al-Sulay site.' },
+  dammam: { ar: 'صفحة المنطقة الشرقية في mgcgroup-sa.com تعرض خدمات الخرسانة الجاهزة.', en: 'The Eastern Province page on mgcgroup-sa.com describes ready-mix services.' },
+  'tabuk-industrial': { ar: 'almuhailibgroup.com.sa: «قسم الخرسانة الجاهزة (سابقة الصب) في مصنع تبوك».', en: 'almuhailibgroup.com.sa: “the precast concrete department at the Tabuk plant”.' },
+};
+---
+<Base lang={lang} path={`/factories/${f.slug}/`} title={t(f.name, lang)} description={`${t(f.name, lang)} — ${t(regions[f.region], lang)}`}>
+  <section class="page-hero blueprint">
+    <div class="wrap">
+      <nav aria-label={ar ? 'مسار التنقل' : 'Breadcrumb'}>
+        <ol class="crumbs">
+          <li><a href={url(lang, '/')}>{t(ui.nav.home, lang)}</a></li>
+          <li><a href={url(lang, '/factories/')}>{t(ui.nav.factories, lang)}</a></li>
+          <li><a href={url(lang, `/factories/#r-${f.region}`)}>{t(regions[f.region], lang)}</a></li>
+          <li><span aria-current="page">{t(f.name, lang)}</span></li>
+        </ol>
+      </nav>
+      <div class="split" style="align-items:center">
+        <div class="stack">
+          <p class="eyebrow">{t(regions[f.region], lang)}</p>
+          <h1 class="reveal-words" style="font-size:var(--fs-h1)">{t(f.name, lang)}</h1>
+          <p class="lead">{t(f.address, lang)}</p>
+          <div class="flex">
+            <span class:list={['tag', { 'tag--ok': f.precision === 'exact' }]}>{f.precision === 'exact' ? t(ui.exact, lang) : f.precision === 'city' ? t(ui.approx, lang) : t(ui.noPin, lang)}</span>
+            {f.licensed && <span class="tag tag--red">SASO Quality Mark</span>}
+            {f.onlyS2 && <span class="tag">{ar ? 'ورد في almuhailibgroup.com.sa فقط' : 'Listed on almuhailibgroup.com.sa only'}</span>}
+          </div>
+          <div class="flex mt-s">
+            {f.maps && <a class="btn btn--red magnetic" href={f.maps} target="_blank" rel="noopener"><Icon name="pin" class="arrow" />{t(ui.openMaps, lang)}</a>}
+            <a class="btn btn--ghost" href={url(lang, `/quote/?plant=${f.slug}`)}>{ar ? 'اطلب عرض سعر من هذا المصنع' : 'Request a quote from this plant'}</a>
+          </div>
+        </div>
+        <figure class="media-frame" style="border:1px solid var(--hair);background:radial-gradient(ellipse at 50% 45%, rgba(5,61,114,.35), transparent 70%)">
+          <svg viewBox={vb} role="img" aria-label={`${t(regions[f.region], lang)} — ${t(f.name, lang)}`} style="inline-size:100%;block-size:auto;aspect-ratio:4/3" preserveAspectRatio="xMidYMid meet">
+            {map.regions.map((r) => <path d={r.d} fill={r.iso === f.region ? 'rgba(5,61,114,.6)' : 'rgba(243,241,236,.03)'} stroke={r.iso === f.region ? 'rgba(243,241,236,.6)' : 'rgba(243,241,236,.15)'} stroke-width={1.2 * k} />)}
+            {map.points.filter((p) => p.region === f.region && p.slug !== f.slug).map((p) => <circle cx={p.xy[0]} cy={p.xy[1]} r={5 * k} fill="none" stroke="rgba(243,241,236,.6)" stroke-width={1.5 * k} />)}
+            {point && <g transform={`translate(${point.xy[0]} ${point.xy[1]})`}><circle r={18 * k} fill="rgba(221,20,33,.25)" /><circle r={7 * k} fill={point.precision === 'exact' ? '#dd1421' : '#0b0e11'} stroke={point.precision === 'exact' ? '#fff' : '#dd1421'} stroke-width={2 * k} /></g>}
+            <text x={region.cx} y={region.cy + 40 * k} text-anchor="middle" font-size={16 * k} fill="rgba(243,241,236,.7)" font-family="IBM Plex Sans Arabic, sans-serif">{ar ? region.ar : region.en}</text>
+          </svg>
+          <figcaption class="credit">{point ? (point.precision === 'exact' ? t(ui.exact, lang) : t(ui.approx, lang)) : t(ui.noPin, lang)} · Natural Earth</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-ink2">
+    <div class="wrap split">
+      <div class="stack">
+        <h2 style="font-size:var(--fs-h3)">{ar ? 'التواصل' : 'Contact'}</h2>
+        <div class="contact-cards" style="grid-template-columns:1fr">
+          {f.phones.map((p: any) => (
+            <div>
+              <p class="mono-label">{ar ? 'هاتف منشور' : 'Published number'} · {srcName(p.src)}</p>
+              <a class="big" href={`tel:${p.number}`}>{p.number}</a>
+              <div class="flex"><a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{ar ? 'اتصال' : 'Call'}</a><button type="button" class="copy" data-copy={p.number}><Icon name="copy" class="ic" /><span class="ok">✓</span>{ar ? 'نسخ' : 'Copy'}</button></div>
+            </div>
+          ))}
+        </div>
+        {f.phones.length > 1 && <p class="note">{ar ? 'يعرض الموقعان الرسميان رقمين مختلفين لهذا المصنع؛ نعرض الرقمين لحين اعتماد رقم موحد.' : 'The two official websites list different numbers for this plant; both are shown until one is confirmed.'}</p>}
+      </div>
+      <div class="stack">
+        <h2 style="font-size:var(--fs-h3)">{ar ? 'الخدمات المتاحة' : 'Available services'}</h2>
+        {f.services.length ? (
+          <>
+            <div class="flex">{f.services.map((s: string) => <span class="tag" style="font-size:var(--fs-small);padding:8px 12px">{t(serviceName[s], lang)}</span>)}</div>
+            {serviceEvidence[f.slug] && <p class="credit">{t(ui.source, lang)}: {t(serviceEvidence[f.slug], lang)}</p>}
+            <div class="flex">{f.services.flatMap((s: string) => serviceProducts[s]).map((slug: string) => { const p = products.find((x) => x.slug === slug)!; return <a class="link-line" href={url(lang, `/products/${slug}/`)}>{t(p.name, lang)}</a>; })}</div>
+          </>
+        ) : (
+          <p class="note">{ar ? 'لم تحدد المصادر الرسمية المنتجات التي ينتجها هذا المصنع تحديدًا. تواصل مع المصنع أو أرسل طلب عرض سعر لتأكيد التوفر.' : 'The official sources do not specify which products this plant makes. Contact the plant or send a quote request to confirm availability.'}</p>
+        )}
+        {regionCrushers.length > 0 && (
+          <div class="mt-m">
+            <h3 style="font-size:var(--fs-h4)">{ar ? 'كسارات المجموعة في المنطقة' : 'Group crushers in the region'}</h3>
+            <ul class="ticks mt-s">{regionCrushers.map((c) => <li>{t(c.name, lang)} — <a class="ltr" href={`tel:${c.phones[0].number}`}>{c.phones[0].number}</a></li>)}</ul>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  {siblings.length > 0 && (
+    <section class="section--tight section surface-ink">
+      <div class="wrap">
+        <h2 style="font-size:var(--fs-h4)">{ar ? `مصانع أخرى في ${t(regions[f.region], lang)}` : `Other plants in ${t(regions[f.region], lang)}`}</h2>
+        <div class="flex mt-m">{siblings.map((s) => <a class="btn btn--ghost btn--sm" href={url(lang, `/factories/${s.slug}/`)}>{t(s.name, lang)}</a>)}</div>
+      </div>
+    </section>
+  )}
+  <CtaBand lang={lang} />
+</Base>
