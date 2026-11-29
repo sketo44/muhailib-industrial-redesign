@@ -64,13 +64,13 @@ Lighthouse 12 (Chromium, default simulated throttling). "Before" = v1.0 live sit
 
 | Page | Mode | Perf before → after | A11y before → after | LCP before → after | TBT before → after | CLS before → after |
 |---|---|---|---|---|---|---|
-| /ar/ | mobile | 58 → 96 | 93 → 100 | 4.1 s → 2.6 s | 1,330 → 52 ms | 0 → 0 |
-| /ar/ | desktop | 98 → 98* | 93 → 100 | 0.84 → 0.88 s | 92 → 0 ms | 0.056 → 0.024* |
+| /ar/ | mobile | 58 → 88–96 (2 runs) | 93 → 100 | 4.1 s → 2.6–3.4 s | 1,330 → 0–52 ms | 0 → 0 |
+| /ar/ | desktop | 98 → 99 | 93 → 100 | 0.84 → 0.86 s | 92 → 1 ms | 0.056 → 0.032 |
 | /ar/factories/ | mobile | 76 → 96 | 92 → 100 | 2.9 s → 2.0 s | 763 → 187 ms | 0 → 0 |
 | /ar/factories/ | desktop | 99 → 99 | 92 → 100 | 0.82 → 0.79 s | 0 → 0 ms | 0.010 → 0.013 |
-| /ar/products/ | mobile | — → 95 | — → 100* | — → 2.6 s | — → 0 ms | — → 0 |
+| /ar/products/ | mobile | — → 95–99 | — → 100 | — → 1.9–2.6 s | — → 0–62 ms | — → 0 |
 | /ar/quote/ | mobile | — → 94 | — → 100 | — → 3.1 s | — → 0 ms | — → 0 |
 Best practices 100 everywhere. SEO 54 → 63 (capped by the intentional `noindex`).
-\* measured after the final CLS / heading-order fix (local production build, then re-verified live — see REPORT).
+\All “after” values re-measured on the live site after the final deploy; mobile Lighthouse varies between runs on a CDN, so ranges are shown.
 
 Firefox tests against the live site: **52 passed / 52**; live home DOMContentLoaded ≈ 0.85 s.
