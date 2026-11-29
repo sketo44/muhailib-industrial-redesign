@@ -8,7 +8,7 @@ const items = [
   ['/', 'home'], ['/about/', 'about'], ['/products/', 'products'], ['/factories/', 'factories'],
   ['/projects/', 'projects'], ['/quality/', 'quality'], ['/news/', 'news'], ['/contact/', 'contact'],
 ] as const;
-const menuExtra = [['/history/', 'history'], ['/careers/', 'careers'], ['/quote/', 'quote']] as const;
+const menuExtra = [['/history/', 'history'], ['/careers/', 'careers'], ['/sources/', 'sources'], ['/quote/', 'quote']] as const;
 const isCurrent = (p: string) => (p === '/' ? path === '/' : path.startsWith(p));
 ---
 <header class="site-header" data-header>
@@ -24,7 +24,8 @@ const isCurrent = (p: string) => (p === '/' ? path === '/' : path.startsWith(p))
     </nav>
     <div class="header-actions">
       <a class="lang-switch" href={url(other(lang), path)} hreflang={other(lang)} lang={other(lang)} data-lang-switch>{t(ui.langName, lang)}</a>
-      <button class="quote-pill" type="button" data-open-drawer aria-label={t(ui.quoteList, lang)}>
+      <button class="quote-pill" type="button" data-open-drawer>
+        <span class="sr-only">{t(ui.quoteList, lang)}</span>
         <Icon name="list" />
         <span class="count" data-quote-count data-n="0">0</span>
       </button>

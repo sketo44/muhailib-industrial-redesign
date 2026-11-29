@@ -1,0 +1,127 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
+import { langPaths, t, url, ui } from '../../../i18n.js';
+import { stats, products, projects, timeline, SOURCES } from '../../../data/content.js';
+import { factories, crushers, regions, headOffice } from '../../../data/factories.js';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as 'ar' | 'en';
+const ar = lang === 'ar';
+const srcList = [
+  { code: 'S1', name: 'mgcgroup-sa.com', href: SOURCES.S1, d: { ar: 'الموقع الحالي للمجموعة (عربي/إنجليزي): الصفحات التعريفية، المناطق والمصانع، الكسارات، المنتجات، الخبرات، المدونة، صور الشهادات.', en: 'Current group website (AR/EN): about pages, regions and plants, crushers, products, experience, blog, certificate images.' } },
+  { code: 'S2', name: 'almuhailibgroup.com.sa/ar', href: SOURCES.S2, d: { ar: 'موقع المجموعة الثاني (صفحة واحدة): نبذة، أنواع البلوك، الإضافات الخرسانية، قسم الخرسانة سابقة الصب بتبوك، قائمة الفروع مع روابط الخرائط والأرقام.', en: 'Second group website (single page): profile, block types, concrete admixtures, Tabuk precast department, branch list with map links and numbers.' } },
+  { code: 'PDF', name: ar ? 'الملف التعريفي للمجموعة' : 'Group company profile (PDF)', href: SOURCES.PDF, d: { ar: 'التأسيس والملكية، فريق العمل، ضمان الجودة، الفروع والكسارات، المسؤولية المجتمعية، أرقام التواصل.', en: 'Foundation and ownership, workforce, quality assurance, branches and crushers, CSR, contact numbers.' } },
+  { code: 'CERT', name: ar ? 'صور الشهادات المنشورة في S1' : 'Certificate images published on S1', href: `${SOURCES.S1}%d9%85%d9%80%d9%80%d9%86-%d9%86%d8%ad%d9%80%d9%80%d9%86/`, d: { ar: 'شهادتا ISO، رخصة علامة الجودة SASO وملحقها، شهادات المعايرة، خطاب أمانة الرياض — قُرئت بياناتها من الصور.', en: 'ISO certificates, SASO Quality Mark licence and appendix, calibration certificates, Riyadh municipality letter — details read from the images.' } },
+];
+const srcName = (s: string) => ({ S1: 'S1', S2: 'S2', PDF: 'PDF' } as any)[s] || s;
+const precision = (p: string) => (p === 'exact' ? t(ui.exact, lang) : p === 'city' ? t(ui.approx, lang) : t(ui.noPin, lang));
+const discrepancies = [
+  { ar: 'إنفوجرافيك منشور في S1 يذكر 15 مصنعًا و6 كسارات، بينما ورد بالاسم 12 مصنعًا (S1 + S2) و7 كسارات (S1). الواجهة تعتمد القوائم المسمّاة حتى تأكيد المجموعة.', en: 'An infographic on S1 states 15 plants and 6 crushers, while 12 plants (S1 + S2) and 7 crushers (S1) are named. The site uses the named lists until the group confirms.' },
+  { ar: 'الملف التعريفي (PDF) يذكر الكسارات في: تبوك، الصمان، المدينة، عنيزة، حائل؛ ويذكر S1 كسارتي عنيزة والأسياح وجبل برك بتبوك أيضًا.', en: 'The profile (PDF) lists crushers in Tabuk, Al-Summan, Madinah, Unaizah and Ha’il; S1 additionally names two Unaizah sites, Al-Asyah and Jabal Burk (Tabuk).' },
+  { ar: 'مصنع نيوم وارد في S2 فقط؛ مصانع السلي وملهم ومدن تبوك واردة في S1 فقط. مصنع "الرياض" في S2 يُرجَّح أنه مصنع السلي في S1 (رخصة SASO وشهادات المعايرة صادرة لموقع السلي/المشاعل) — استنتاج يحتاج تأكيدًا.', en: 'The NEOM plant appears only on S2; Al-Sulay, Mulham and MODON Tabuk only on S1. S2’s "Riyadh plant" is most likely S1’s Al-Sulay plant (SASO licence and calibration certificates name Al-Sulay/Al-Mashael) — an inference that needs confirmation.' },
+  { ar: 'أرقام عدة مصانع مختلفة بين S1 وS2 (الشمال، عنيزة، البكيرية، الدمام، المدينة، تبوك). تُعرض الأرقام كلها في الواجهة دون حذف.', en: 'Several plant numbers differ between S1 and S2 (North, Unaizah, Bukayriyah, Dammam, Madinah, Tabuk). All numbers are shown on the site; none were removed.' },
+  { ar: 'المناطق: مصانع في 5 مناطق إدارية (القصيم، الرياض، الشرقية، المدينة المنورة، تبوك ومنها نيوم)، وكسارة في منطقة حائل، وكسارة الصمان دون منطقة محددة في المصدر.', en: 'Regions: plants in 5 administrative regions (Al-Qassim, Riyadh, Eastern, Al-Madinah, Tabuk incl. NEOM), a crusher in Ha’il, and the Al-Summan crusher with no region stated in the source.' },
+  { ar: 'الرقم "2,500,000m" في S1 بلا وحدة كاملة؛ فُسِّر كمتر مكعب لأنه مسبوق بعبارة "خرسانة تم توريدها سنويًا".', en: 'S1 shows "2,500,000m" without a full unit; it is read as cubic metres because it is labelled "concrete supplied annually".' },
+];
+const unverified = [
+  { ar: 'الرقم النهائي لعدد المصانع والكسارات.', en: 'Final number of plants and crushers.' },
+  { ar: 'مواقع دقيقة لـ 6 مصانع (الشمال، عنيزة، البكيرية، الدمام، تبوك الصناعية = مدينة فقط؛ ملهم ومدن تبوك = بلا موقع).', en: 'Exact locations of 6 plants (North, Unaizah, Bukayriyah, Dammam, Tabuk Industrial = city only; Mulham and MODON Tabuk = none).' },
+  { ar: 'المنتجات التي ينتجها كل مصنع تحديدًا (عدا ما تذكره أسماء روابط الخرائط والرخص).', en: 'Which products each plant makes (beyond what map-listing names and licences state).' },
+  { ar: 'المقاسات ودرجات المقاومة والمواصفات الفنية للبلوك والإنترلوك والبردورات والبلاط والخرسانة سابقة الصب.', en: 'Sizes, strength grades and technical specifications for blocks, interlock, curbstones, tiles and precast.' },
+  { ar: 'سنوات تنفيذ المشاريع وكمياتها والجهات المالكة.', en: 'Project years, volumes and owners.' },
+  { ar: 'شهادة ISO 9001 (يظهر شعارها في S1 دون نشر الشهادة).', en: 'ISO 9001 certificate (its badge appears on S1 but the certificate is not published).' },
+  { ar: 'قائمة رسمية بالعملاء والشركاء.', en: 'An official list of clients and partners.' },
+];
+---
+<Base lang={lang} path="/sources/" title={t(ui.nav.sources, lang)} description={ar ? 'مصادر المعلومات المستخدمة في النموذج المقترح والاختلافات بينها.' : 'Sources used in the proposal and the differences between them.'}>
+  <PageHero lang={lang} eyebrow={ar ? 'للمراجعة الداخلية' : 'For internal review'} title={ar ? 'المصادر والتحقق.' : 'Sources & verification.'} lead={ar ? 'كل معلومة في هذا النموذج مأخوذة من المصادر الرسمية التالية. جمعنا رموز المصادر والاختلافات هنا حتى تبقى الواجهة نظيفة، ويبقى التحقق ممكنًا.' : 'Every fact in this proposal comes from the official sources below. Source codes and discrepancies are collected here so the interface stays clean while everything remains verifiable.'} crumbs={[[url(lang, '/sources/'), t(ui.nav.sources, lang)]]} />
+
+  <section class="section surface-ink" style="padding-block-start:var(--s-6)">
+    <div class="wrap stack">
+      <h2 style="font-size:var(--fs-h3)">{ar ? 'المصادر الرسمية' : 'Official sources'}</h2>
+      <dl class="specs">
+        {srcList.map((s) => <div><dt><b class="ltr">{s.code}</b> · <a class="link-line" href={s.href} target="_blank" rel="noopener">{s.name} ↗</a></dt><dd>{t(s.d, lang)}</dd></div>)}
+      </dl>
+      <p class="dim" style="font-size:var(--fs-small)">{ar ? 'تاريخ جمع المعلومات: 29 نوفمبر 2026.' : 'Information collected on 29 November 2026.'}</p>
+    </div>
+  </section>
+
+  <section class="section surface-ink2">
+    <div class="wrap stack">
+      <h2 style="font-size:var(--fs-h3)">{ar ? 'الأرقام والمصادر' : 'Figures and sources'}</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label={ar ? 'جدول الأرقام' : 'Figures table'}>
+        <table class="data">
+          <thead><tr><th>{ar ? 'الرقم' : 'Figure'}</th><th>{ar ? 'الوصف' : 'Label'}</th><th>{ar ? 'النوع' : 'Type'}</th><th>{ar ? 'المصدر' : 'Source'}</th></tr></thead>
+          <tbody>{stats.map((s) => <tr><td class="ltr">{new Intl.NumberFormat('en-US').format(s.value)}{s.suffix ? ' ' + s.suffix : ''}</td><td>{t(s.label, lang)}</td><td>{s.kind === 'published' ? (ar ? 'منشور' : 'Published') : (ar ? 'محسوب من القوائم' : 'Counted from lists')}</td><td class="ltr">{s.src}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-ink">
+    <div class="wrap stack">
+      <h2 style="font-size:var(--fs-h3)">{ar ? 'المصانع: المواقع والأرقام حسب المصدر' : 'Plants: locations and numbers by source'}</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label={ar ? 'جدول المصانع' : 'Plants table'}>
+        <table class="data">
+          <thead><tr><th>{ar ? 'المصنع' : 'Plant'}</th><th>{ar ? 'المنطقة' : 'Region'}</th><th>{ar ? 'الموقع' : 'Location'}</th><th>{ar ? 'الأرقام (المصدر)' : 'Numbers (source)'}</th></tr></thead>
+          <tbody>
+            {factories.map((f) => <tr><td><a class="link-line" href={url(lang, `/factories/${f.slug}/`)}>{t(f.name, lang)}</a>{f.onlyS2 && <small class="dim"> — S2</small>}</td><td>{t(regions[f.region], lang)}</td><td>{precision(f.precision)}</td><td class="ltr">{f.phones.map((p) => `${p.number} (${srcName(p.src)})`).join(' · ')}</td></tr>)}
+            <tr><td>{t(headOffice.name, lang)}</td><td>{t(regions['SA-05'], lang)}</td><td>{t(ui.exact, lang)}</td><td class="ltr">{headOffice.phones.map((p) => `${p.number} (${p.src})`).join(' · ')}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="mt-m" style="font-size:var(--fs-h4)">{ar ? 'الكسارات' : 'Crushers'}</h3>
+      <div class="table-wrap" tabindex="0" role="region" aria-label={ar ? 'جدول الكسارات' : 'Crushers table'}>
+        <table class="data">
+          <thead><tr><th>{ar ? 'الكسارة' : 'Crusher'}</th><th>{ar ? 'المنطقة' : 'Region'}</th><th>{ar ? 'الرقم (المصدر)' : 'Number (source)'}</th></tr></thead>
+          <tbody>{crushers.map((c) => <tr><td>{t(c.name, lang)}</td><td>{c.region ? t(regions[c.region], lang) : (ar ? 'غير محددة في المصدر' : 'Not stated')}</td><td class="ltr">{c.phones.map((p) => `${p.number} (${p.src})`).join(' · ')}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="note">{ar ? 'أسماء المهندسين المرتبطة بالأرقام في S1 لم تُنقل إلى النموذج حفاظًا على الخصوصية.' : 'Engineer names attached to numbers on S1 were deliberately not reproduced, for privacy.'}</p>
+    </div>
+  </section>
+
+  <section class="section surface-ink2">
+    <div class="wrap split">
+      <div class="stack">
+        <h2 style="font-size:var(--fs-h3)">{ar ? 'الاختلافات بين المصادر' : 'Differences between sources'}</h2>
+        <ul class="ticks">{discrepancies.map((d) => <li>{t(d, lang)}</li>)}</ul>
+      </div>
+      <div class="stack">
+        <h2 style="font-size:var(--fs-h3)">{ar ? 'معلومات بانتظار تأكيد المجموعة' : 'Awaiting confirmation from the group'}</h2>
+        <ul class="ticks">{unverified.map((d) => <li>{t(d, lang)}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-ink">
+    <div class="wrap stack">
+      <h2 style="font-size:var(--fs-h3)">{ar ? 'مصادر المنتجات والمشاريع' : 'Product and project sources'}</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label={ar ? 'جدول مصادر المنتجات' : 'Product sources table'}>
+        <table class="data">
+          <thead><tr><th>{ar ? 'المنتج' : 'Product'}</th><th>{ar ? 'الصفحة المصدر' : 'Source page'}</th><th>{ar ? 'بيانات فنية' : 'Technical data'}</th></tr></thead>
+          <tbody>{products.map((p) => <tr><td><a class="link-line" href={url(lang, `/products/${p.slug}/`)}>{t(p.name, lang)}</a></td><td><a class="link-line" href={p.source} target="_blank" rel="noopener">{new URL(p.source).host} ↗</a></td><td>{p.specs.length ? p.specs.map((s) => `${t(s.k, lang)} (${s.src})`).join('، ') : (ar ? 'غير منشورة' : 'Not published')}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <div class="table-wrap mt-m" tabindex="0" role="region" aria-label={ar ? 'جدول مصادر المشاريع' : 'Project sources table'}>
+        <table class="data">
+          <thead><tr><th>{ar ? 'المشروع' : 'Project'}</th><th>{ar ? 'المصدر' : 'Source'}</th></tr></thead>
+          <tbody>{projects.map((p) => <tr><td>{t(p.title, lang)}</td><td class="ltr">{p.src}</td></tr>)}{timeline.map((m) => <tr><td>{m.year} — {t(m.t, lang)}</td><td class="ltr">{m.src}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-concrete">
+    <div class="wrap stack">
+      <h2 style="font-size:var(--fs-h3)">{ar ? 'الصور والأصول' : 'Images and assets'}</h2>
+      <ul class="ticks">
+        <li>{ar ? 'الشعار والصور الرسمية وصور الشهادات ملك لمجموعة المهيلب، ومأخوذة من موقعيها العامّين لأغراض عرض هذا المقترح فقط، وكل صورة رسمية معلَّمة بذلك.' : 'The logo, official photos and certificate images belong to Al-Muhaylib Group, were taken from its public websites only to present this proposal, and every official photo is labelled as such.'}</li>
+        <li>{ar ? 'الصور السينمائية للمصنع والمنتجات توضيحية، ولا تمثل مصانع المجموعة أو منتجاتها، ومعلَّمة بعبارة «صورة توضيحية».' : 'The cinematic plant and product images are illustrative, do not depict MGC sites or products, and are labelled "illustrative".'}</li>
+        <li>{ar ? 'المنتجات التي لا تتوفر لها صورة مناسبة تُعرض بلوحة تعريفية بدل صورة لا تطابقها.' : 'Products without a matching image are shown with a typographic plate instead of a mismatched picture.'}</li>
+        <li>{ar ? 'حدود المناطق من Natural Earth (ملكية عامة) ومبسّطة لأغراض العرض؛ ليست حدودًا رسمية.' : 'Region boundaries are from Natural Earth (public domain), simplified for display — not official boundaries.'}</li>
+      </ul>
+    </div>
+  </section>
+</Base>

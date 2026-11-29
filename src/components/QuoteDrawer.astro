@@ -3,22 +3,40 @@ import { ui, t, url, asset } from '../i18n.js';
 import { products } from '../data/content.js';
 import { thumbPath } from '../data/media.js';
 import Icon from './Icon.astro';
+import { units } from '../data/units.js';
 interface Props { lang: 'ar' | 'en'; }
 const { lang } = Astro.props;
-const index = Object.fromEntries(products.map((p) => [p.slug, { n: t(p.name, lang), img: asset(thumbPath(p.images[0])), u: p.unit, href: url(lang, `/products/${p.slug}/`) }]));
+const ar = lang === 'ar';
+const index = Object.fromEntries(products.map((p) => [p.slug, {
+  n: t(p.name, lang),
+  img: p.images[0] ? asset(thumbPath(p.images[0])) : null,
+  u: p.unit, ul: t(units[p.unit].label, lang), step: units[p.unit].step, def: units[p.unit].def, max: units[p.unit].max,
+  href: url(lang, `/products/${p.slug}/`),
+}]));
 ---
-<dialog class="drawer" data-drawer aria-labelledby="drawer-title">
+<dialog class="drawer" data-drawer aria-labelledby="drawer-title" data-lenis-prevent>
   <header>
-    <h2 id="drawer-title" style="font-size:var(--fs-h4)">{t(ui.quoteList, lang)}</h2>
+    <div>
+      <h2 id="drawer-title" style="font-size:var(--fs-h4)">{t(ui.quoteList, lang)}</h2>
+      <p class="dim" style="font-size:var(--fs-micro)">{ar ? 'قائمة تجريبية محفوظة في متصفحك فقط' : 'Demo list saved in your browser only'}</p>
+    </div>
     <button class="icon-btn" type="button" data-close-drawer aria-label={t(ui.close, lang)}><Icon name="x" /></button>
   </header>
   <div class="list" data-drawer-list>
     <p class="dim" data-drawer-empty>{t(ui.emptyList, lang)}</p>
   </div>
+  <div class="toasts toasts--in" aria-live="polite"></div>
   <footer>
-    <a class="btn btn--red" href={url(lang, '/quote/')} data-drawer-go>{lang === 'ar' ? 'متابعة طلب عرض السعر' : 'Continue to quote request'} <Icon name="arrow" class="arrow" /></a>
-    <a class="btn btn--ghost" href={url(lang, '/products/')}>{lang === 'ar' ? 'تصفّح المنتجات' : 'Browse products'}</a>
+    <a class="btn btn--red" href={url(lang, '/quote/')} data-drawer-go>{ar ? 'متابعة طلب عرض السعر' : 'Continue to quote request'} <Icon name="arrow" class="arrow" /></a>
+    <div class="flex" style="justify-content:space-between">
+      <a class="link-line" href={url(lang, '/products/')}>{ar ? 'تصفّح المنتجات' : 'Browse products'}</a>
+      <button type="button" class="link-line" data-clear-quote style="background:none;border:0;padding:0">{ar ? 'إفراغ القائمة' : 'Clear list'}</button>
+    </div>
   </footer>
 </dialog>
 <script type="application/json" id="product-index" set:html={JSON.stringify(index)} />
-<script type="application/json" id="i18n-strings" set:html={JSON.stringify({ added: t(ui.added, lang), removed: t(ui.removed, lang), list: t(ui.quoteList, lang), view: lang === 'ar' ? 'عرض القائمة' : 'View list', remove: lang === 'ar' ? 'إزالة' : 'Remove', copied: lang === 'ar' ? 'تم النسخ' : 'Copied' })} />
+<script type="application/json" id="i18n-strings" set:html={JSON.stringify({
+  added: t(ui.added, lang), removed: t(ui.removed, lang), list: t(ui.quoteList, lang), view: ar ? 'عرض القائمة' : 'View list',
+  remove: ar ? 'إزالة' : 'Remove', copied: ar ? 'تم النسخ' : 'Copied', qty: ar ? 'الكمية' : 'Quantity', less: ar ? 'إنقاص' : 'Decrease', more: ar ? 'زيادة' : 'Increase',
+  service: ar ? 'خدمة — تُحدَّد مع الفريق الفني' : 'Service — scoped with the technical team', cleared: ar ? 'تم إفراغ قائمة التسعير' : 'Quote list cleared', undo: ar ? 'تراجع' : 'Undo',
+})} />

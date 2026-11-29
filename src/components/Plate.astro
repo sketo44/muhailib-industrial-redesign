@@ -1,0 +1,13 @@
+---
+// Typographic stand-in for products that have no matching published photo.
+import { t } from '../i18n.js';
+import { categories } from '../data/content.js';
+interface Props { lang: 'ar' | 'en'; p: any; size?: 'card' | 'large'; }
+const { lang, p, size = 'card' } = Astro.props;
+const cat = categories.find((c) => c.id === p.category);
+---
+<div class:list={['plate', `plate--${size}`]} role="img" aria-label={`${t(p.name, lang)} — ${lang === 'ar' ? 'لا توجد صورة منشورة' : 'no published photo'}`}>
+  <span class="plate__cat">{t(cat, lang)}</span>
+  <span class="plate__name">{t(p.name, lang)}</span>
+  <span class="plate__note">{lang === 'ar' ? 'لا توجد صورة منشورة لهذا المنتج' : 'No published photo of this product'}</span>
+</div>

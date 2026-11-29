@@ -21,7 +21,7 @@ const ar = lang === 'ar';
         <h2 class="reveal-words" style="font-size:var(--fs-h3)">{ar ? 'أكثر من أربعة عقود في المنتجات الأسمنتية.' : 'More than four decades in cement products.'}</h2>
         <p class="lead fade-up">{ar ? 'تأسست الشركة عام 1976م، ويمتلك المجموعة الشيخ إبراهيم بن محمد المهيلب وأبناؤه. امتلكنا خلال هذه العقود خبرة كبيرة وحظينا بموظفين أكفاء وشاركنا في معظم المشاريع على مستوى المملكة، أبرزها مشاريع نيوم حيث تمتلك المجموعة مصانع بمنطقة نيوم شاركت من خلالها في أعمال البنية التحتية، توافقًا مع رؤية المملكة 2030 لمشروع ذا لاين.' : 'The company was founded in 1976 and is owned by Sheikh Ibrahim bin Mohammed Al-Muhaylib and his sons. Over these decades we gained deep experience, built a competent workforce and took part in projects across the Kingdom — most notably NEOM, where the group owns plants through which it participated in infrastructure works, in line with Vision 2030 for THE LINE.'}</p>
         <p class="fade-up dim">{ar ? 'تضم المجموعة فريق عمل لأكثر من 2000 موظف مؤهلين علميًا ويتمتعون بخبرة كبيرة في مجال المنتجات الأسمنتية، ما يمكّنها من تلبية طلبات العملاء بدقة وسرعة وجودة.' : 'The group employs more than 2,000 qualified staff with extensive experience in cement products, enabling it to meet client requests accurately, quickly and to a high standard.'}</p>
-        <p class="credit">{t(ui.source, lang)}: almuhailibgroup.com.sa · {ar ? 'الملف التعريفي' : 'Company profile'}</p>
+        <p class="credit"><a class="link-line" href={url(lang, '/sources/')}>{t(ui.nav.sources, lang)}</a></p>
       </div>
       <figure class="media-frame">
         <div class="parallax img-reveal" data-parallax style="aspect-ratio: 4/3"><Img k="neom-piling" lang={lang} sizes="(min-width:900px) 55vw, 92vw" /></div>
@@ -69,7 +69,7 @@ const ar = lang === 'ar';
       <div class="stack">
         <p class="quote-block fade-up">{t(company.chairman.quote, lang)}</p>
         <p class="lead fade-up">{t(company.chairman.closing, lang)}</p>
-        <p class="credit">{t(ui.source, lang)}: mgcgroup-sa.com</p>
+        
       </div>
     </div>
   </section>

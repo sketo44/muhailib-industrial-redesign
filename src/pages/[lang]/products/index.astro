@@ -4,7 +4,7 @@ import PageHero from '../../../components/PageHero.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import Icon from '../../../components/Icon.astro';
 import CtaBand from '../../../components/CtaBand.astro';
-import { langPaths, t, url, ui } from '../../../i18n.js';
+import { langPaths, t, url, ui, count } from '../../../i18n.js';
 import { products, categories, applications } from '../../../data/content.js';
 
 export const getStaticPaths = langPaths;
@@ -40,7 +40,7 @@ const count = (id: string) => products.filter((p) => p.category === id).length;
       </aside>
       <div>
         <div class="results-bar">
-          <p aria-live="polite"><span data-count>{products.length}</span> {ar ? 'نتيجة' : 'results'}</p>
+          <p aria-live="polite" data-count-text>{count(lang, products.length, 'result')}</p>
           <button type="button" class="link-line" data-reset hidden style="background:none;border:0;padding:0">{ar ? 'مسح التصفية' : 'Clear filters'}</button>
         </div>
         <div class="p-grid" data-grid>
@@ -61,7 +61,8 @@ const count = (id: string) => products.filter((p) => p.category === id).length;
   const root = document.querySelector('[data-catalog]') as HTMLElement;
   const cards = [...root.querySelectorAll<HTMLElement>('.p-card')];
   const search = root.querySelector<HTMLInputElement>('[data-search]')!;
-  const countEl = root.querySelector('[data-count]')!;
+  const countEl = root.querySelector('[data-count-text]')!;
+const countWord = (n: number) => document.documentElement.lang === 'ar' ? (n === 0 ? 'لا توجد نتائج' : n === 1 ? 'نتيجة واحدة' : n === 2 ? 'نتيجتان' : n <= 10 ? n + ' نتائج' : n + ' نتيجة') : n + (n === 1 ? ' result' : ' results');
   const empty = root.querySelector<HTMLElement>('[data-empty]')!;
   const reset = root.querySelector<HTMLElement>('[data-reset]')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -79,7 +80,7 @@ const count = (id: string) => products.filter((p) => p.category === id).length;
       c.hidden = !ok;
       if (ok) n++;
     }
-    countEl.textContent = String(n);
+    countEl.textContent = countWord(n);
     empty.hidden = n > 0;
     reset.hidden = cat === 'all' && !apps.size && !q;
     root.querySelectorAll<HTMLElement>('[data-filter-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterCat === cat)));

@@ -23,13 +23,13 @@ const ar = lang === 'ar';
             <div>
               <h3>{t(m.t, lang)}</h3>
               <p class="dim">{t(m.d, lang)}</p>
-              <p class="credit">{t(ui.source, lang)}: {m.src === 'CERT' ? (ar ? 'الشهادات المنشورة' : 'published certificates') : m.src}</p>
+              
             </div>
           </li>
         ))}
         </ol>
       </div>
-      <p class="note mt-l">{ar ? 'ملاحظة للمراجعة: لا تنشر المصادر الرسمية تواريخ افتتاح المصانع أو مراحل التوسع؛ يمكن استكمال الخط الزمني عند تزويدنا بها.' : 'Review note: the official sources do not publish plant opening dates or expansion phases; the timeline can be completed once those are provided.'}</p>
+      <p class="note mt-l"><a class="link-line" href={url(lang, '/sources/')}>{t(ui.nav.sources, lang)}</a> — {ar ? 'ملاحظة للمراجعة: لا تنشر المصادر الرسمية تواريخ افتتاح المصانع أو مراحل التوسع؛ يمكن استكمال الخط الزمني عند تزويدنا بها.' : 'Review note: the official sources do not publish plant opening dates or expansion phases; the timeline can be completed once those are provided.'}</p>
     </div>
   </section>
   <section class="section--tight section surface-ink2">

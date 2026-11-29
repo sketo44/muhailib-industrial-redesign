@@ -80,20 +80,20 @@ const serviceEvidence: Record<string, any> = {
         <div class="contact-cards" style="grid-template-columns:1fr">
           {f.phones.map((p: any) => (
             <div>
-              <p class="mono-label">{ar ? 'هاتف منشور' : 'Published number'} · {srcName(p.src)}</p>
+              <p class="mono-label">{ar ? 'رقم منشور' : 'Published number'}</p>
               <a class="big" href={`tel:${p.number}`}>{p.number}</a>
               <div class="flex"><a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{ar ? 'اتصال' : 'Call'}</a><button type="button" class="copy" data-copy={p.number}><Icon name="copy" class="ic" /><span class="ok">✓</span>{ar ? 'نسخ' : 'Copy'}</button></div>
             </div>
           ))}
         </div>
-        {f.phones.length > 1 && <p class="note">{ar ? 'يعرض الموقعان الرسميان رقمين مختلفين لهذا المصنع؛ نعرض الرقمين لحين اعتماد رقم موحد.' : 'The two official websites list different numbers for this plant; both are shown until one is confirmed.'}</p>}
+        {f.phones.length > 1 && <p class="note">{ar ? 'يعرض الموقعان الرسميان رقمين مختلفين لهذا المصنع؛ نعرض الرقمين لحين اعتماد رقم موحد.' : 'The two official websites list different numbers for this plant; both are shown until one is confirmed.'} <a class="link-line" href={url(lang, '/sources/')}>{t(ui.nav.sources, lang)}</a></p>}
       </div>
       <div class="stack">
         <h2 style="font-size:var(--fs-h3)">{ar ? 'الخدمات المتاحة' : 'Available services'}</h2>
         {f.services.length ? (
           <>
             <div class="flex">{f.services.map((s: string) => <span class="tag" style="font-size:var(--fs-small);padding:8px 12px">{t(serviceName[s], lang)}</span>)}</div>
-            {serviceEvidence[f.slug] && <p class="credit">{t(ui.source, lang)}: {t(serviceEvidence[f.slug], lang)}</p>}
+            {serviceEvidence[f.slug] && <p class="credit">{ar ? 'سبب الإدراج: ' : 'Basis: '}{t(serviceEvidence[f.slug], lang)}</p>}
             <div class="flex">{f.services.flatMap((s: string) => serviceProducts[s]).map((slug: string) => { const p = products.find((x) => x.slug === slug)!; return <a class="link-line" href={url(lang, `/products/${slug}/`)}>{t(p.name, lang)}</a>; })}</div>
           </>
         ) : (

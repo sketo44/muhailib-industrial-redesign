@@ -82,14 +82,25 @@ export const company = {
 };
 
 /** Published figures only. `src` documents where each number appears. */
+/**
+ * Figures. kind 'published' = number printed on an official source.
+ * kind 'listed' = counted from the plants/crushers named individually on the two websites (see /sources/).
+ * The official infographic states 15 plants / 6 crushers; it is NOT used as a headline figure until the group confirms it.
+ */
 export const stats = [
-  { value: 1976, prefix: '', suffix: '', format: 'year', label: { ar: 'سنة التأسيس', en: 'Year founded' }, src: 'S1, S2, PDF' },
-  { value: 2500000, prefix: '', suffix: ' m³', label: { ar: 'خرسانة يتم توريدها سنويًا', en: 'Concrete supplied annually' }, src: 'S1 (2,500,000m)' },
-  { value: 2000, prefix: '+', suffix: '', label: { ar: 'موظف ضمن فريق المجموعة', en: 'Employees across the group' }, src: 'S1, S2, PDF' },
-  { value: 50, prefix: '+', suffix: '', label: { ar: 'شهادة جودة', en: 'Quality certificates' }, src: 'S1' },
-  { value: 15, prefix: '', suffix: '', label: { ar: 'مصنعًا (حسب إنفوجرافيك مواقع العمل الرسمي)', en: 'Plants (per the official locations infographic)' }, src: 'S1 infographic' },
-  { value: 6, prefix: '', suffix: '', label: { ar: 'كسارات (حسب الإنفوجرافيك الرسمي)', en: 'Crushers (per the official infographic)' }, src: 'S1 infographic' },
+  { kind: 'published', value: 1976, suffix: '', format: 'year', label: { ar: 'سنة التأسيس', en: 'Year founded' }, src: 'S1, S2, PDF' },
+  { kind: 'published', value: 2500000, suffix: 'm³', label: { ar: 'متر مكعب من الخرسانة يُورَّد سنويًا', en: 'Cubic metres of concrete supplied annually' }, src: 'S1 (2,500,000m)' },
+  { kind: 'published', value: 2000, suffix: '+', label: { ar: 'موظف ضمن فريق المجموعة', en: 'Employees across the group' }, src: 'S1, S2, PDF' },
+  { kind: 'published', value: 50, suffix: '+', label: { ar: 'شهادة جودة (حسب الموقع الرسمي)', en: 'Quality certificates (per the official site)' }, src: 'S1' },
+  { kind: 'listed', value: 12, suffix: '', label: { ar: 'مصنعًا وردت بالاسم في الموقعين الرسميين', en: 'Plants named on the two official websites' }, src: 'S1, S2' },
+  { kind: 'listed', value: 7, suffix: '', label: { ar: 'كسارات وردت بالاسم في موقع المجموعة', en: 'Crushers named on the group website' }, src: 'S1' },
 ];
+
+/** Geographic footprint derived from the named lists (factories.js). */
+export const footprint = {
+  plantRegions: 5, // Al-Qassim, Riyadh, Eastern, Al-Madinah, Tabuk (incl. NEOM)
+  crusherOnlyRegions: 1, // Ha'il
+};
 
 export const categories = [
   { id: 'concrete', ar: 'الخرسانة الجاهزة', en: 'Ready-Mix Concrete' },
@@ -194,7 +205,7 @@ export const products = [
     ],
     specs: [{ k: { ar: 'طبقة العزل', en: 'Insulation layer' }, v: { ar: 'فلين بين طبقات البلوك', en: 'Foam between block layers' }, src: 'S2' }],
     sizes: NO_SIZES,
-    images: ['still-blocks', 'products-still'],
+    images: [],
     source: 'https://almuhailibgroup.com.sa/ar/',
   },
   {
@@ -206,7 +217,7 @@ export const products = [
     features: [{ ar: 'خفيف الوزن', en: 'Lightweight' }, { ar: 'لا يمتص الماء', en: 'Does not absorb water' }, { ar: 'عازل للصوت والحرارة', en: 'Sound and heat insulating' }],
     specs: [{ k: { ar: 'المكونات الأساسية', en: 'Key constituents' }, v: { ar: 'بوزلان وسيليكا (مواد بركانية)', en: 'Pozzolan and silica (volcanic materials)' }, src: 'S2' }],
     sizes: NO_SIZES,
-    images: ['products-still', 'still-texture'],
+    images: [],
     source: 'https://almuhailibgroup.com.sa/ar/',
   },
   {
@@ -224,7 +235,7 @@ export const products = [
     features: [{ ar: 'ثبات الشكل والأبعاد', en: 'Consistent shape and dimensions' }, { ar: 'سهولة استبدال الوحدات', en: 'Easy unit replacement' }, { ar: 'توريد على مراحل', en: 'Phased supply' }],
     specs: [],
     sizes: NO_SIZES,
-    images: ['still-interlock', 'products-still'],
+    images: ['still-interlock'],
     source: 'https://mgcgroup-sa.com/الانترلوك-في-السعودية/',
   },
   {
@@ -239,7 +250,7 @@ export const products = [
     features: [{ ar: 'انتظام الأبعاد لخطوط تركيب مستقيمة', en: 'Regular dimensions for straight installation lines' }, { ar: 'تكامل مع الإنترلوك والبلاط', en: 'Pairs with interlock and tiles' }],
     specs: [],
     sizes: NO_SIZES,
-    images: ['still-curb', 'products-still'],
+    images: ['still-curb'],
     source: 'https://mgcgroup-sa.com/بردورات-الأرصفة-في-السعودية/',
   },
   {
@@ -251,7 +262,7 @@ export const products = [
     features: [{ ar: 'منتج مكمل لحزم الرصف', en: 'Completes paving packages' }],
     specs: [],
     sizes: NO_SIZES,
-    images: ['still-tiles', 'products-still'],
+    images: ['still-tiles'],
     source: 'https://mgcgroup-sa.com/البلاط-الأسمنتي-في-السعودية/',
   },
   {
@@ -263,7 +274,7 @@ export const products = [
     features: [{ ar: 'تصنيع مسبق في المصنع', en: 'Factory precast' }],
     specs: [{ k: { ar: 'جهة التصنيع', en: 'Produced at' }, v: { ar: 'قسم الخرسانة سابقة الصب — مصنع تبوك', en: 'Precast department — Tabuk plant' }, src: 'S2' }],
     sizes: NO_SIZES,
-    images: ['still-barrier', 'products-still'],
+    images: ['still-barrier'],
     source: 'https://almuhailibgroup.com.sa/ar/',
   },
   {
@@ -275,7 +286,7 @@ export const products = [
     features: [{ ar: 'تصنيع مسبق في المصنع', en: 'Factory precast' }],
     specs: [{ k: { ar: 'جهة التصنيع', en: 'Produced at' }, v: { ar: 'قسم الخرسانة سابقة الصب — مصنع تبوك', en: 'Precast department — Tabuk plant' }, src: 'S2' }],
     sizes: NO_SIZES,
-    images: ['products-still', 'still-barrier'],
+    images: [],
     source: 'https://almuhailibgroup.com.sa/ar/',
   },
   {
@@ -287,7 +298,7 @@ export const products = [
     features: [{ ar: 'تُورَّد مع الغطاء', en: 'Supplied with cover' }],
     specs: [{ k: { ar: 'جهة التصنيع', en: 'Produced at' }, v: { ar: 'قسم الخرسانة سابقة الصب — مصنع تبوك', en: 'Precast department — Tabuk plant' }, src: 'S2' }],
     sizes: NO_SIZES,
-    images: ['still-texture'],
+    images: [],
     source: 'https://almuhailibgroup.com.sa/ar/',
   },
   {
@@ -299,7 +310,7 @@ export const products = [
     features: [{ ar: 'تصنيع مسبق في المصنع', en: 'Factory precast' }],
     specs: [{ k: { ar: 'جهة التصنيع', en: 'Produced at' }, v: { ar: 'قسم الخرسانة سابقة الصب — مصنع تبوك', en: 'Precast department — Tabuk plant' }, src: 'S2' }],
     sizes: NO_SIZES,
-    images: ['still-tiles'],
+    images: [],
     source: 'https://almuhailibgroup.com.sa/ar/',
   },
   {

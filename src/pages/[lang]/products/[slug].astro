@@ -3,6 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import Img from '../../../components/Img.astro';
 import Icon from '../../../components/Icon.astro';
 import ProductCard from '../../../components/ProductCard.astro';
+import Plate from '../../../components/Plate.astro';
 import CtaBand from '../../../components/CtaBand.astro';
 import { LANGS, t, url, ui, asset } from '../../../i18n.js';
 import { products, categories, applications } from '../../../data/content.js';
@@ -41,12 +42,12 @@ const unitName: Record<string, any> = { m3: { ar: 'متر مكعب', en: 'cubic 
           <p class="lead fade-up">{t(p.summary, lang)}</p>
           <div class="flex fade-up">
             <button class="add-quote btn--sm" type="button" data-slug={p.slug} aria-pressed="false" style="min-block-size:52px;padding-inline:1.2em">
-              <Icon name="plus" class="off" /><span class="off">{t(ui.addToQuote, lang)}</span><Icon name="check" class="on" /><span class="on">{t(ui.inQuote, lang)}</span>
+              <span data-state="off"><Icon name="plus" />{t(ui.addToQuote, lang)}</span><span data-state="on" hidden><Icon name="check" />{t(ui.inQuote, lang)}</span>
             </button>
             <a class="btn btn--red magnetic" href={url(lang, `/quote/?p=${p.slug}`)}>{ar ? 'اطلب عرض سعر لهذا المنتج' : 'Request a quote for this'} <Icon name="arrow" class="arrow" /></a>
           </div>
         </div>
-        <div class="gallery-grid" style="grid-template-columns:repeat(2,1fr)">
+        {p.images.length === 0 ? <Plate lang={lang} p={p} size="large" /> : <div class="gallery-grid" style="grid-template-columns:repeat(2,1fr)">
           {p.images.map((k: string, i: number) => (
             <button type="button" class="zoomable media-frame" data-full={asset(largePath(k))} data-group="pgal" data-caption={`${t(media[k].alt, lang)} — ${media[k].kind === 'illustrative' ? t(ui.illustrative, lang) : t(ui.official, lang)}`} data-alt={t(media[k].alt, lang)} style={i === 0 ? 'grid-column:1/-1' : ''} aria-label={(ar ? 'تكبير الصورة: ' : 'Enlarge image: ') + t(media[k].alt, lang)}>
               <span class="fill" style={`display:block;aspect-ratio:${i === 0 ? '16/10' : '1'}`}><Img k={k} lang={lang} sizes="(min-width:900px) 45vw, 92vw" eager={i === 0} /></span>
@@ -54,7 +55,7 @@ const unitName: Record<string, any> = { m3: { ar: 'متر مكعب', en: 'cubic 
             </button>
           ))}
           <p class="credit" style="grid-column:1/-1">{p.images.some((k: string) => media[k].kind === 'illustrative') ? (ar ? 'تتضمن صورًا توضيحية — لا تمثل منتجات المجموعة بعينها.' : 'Includes illustrative images — not specific MGC products.') : t(ui.official, lang)}</p>
-        </div>
+        </div>}
       </div>
     </div>
   </section>
@@ -64,7 +65,7 @@ const unitName: Record<string, any> = { m3: { ar: 'متر مكعب', en: 'cubic 
       <div class="stack">
         <p class="eyebrow">{ar ? 'نظرة عامة' : 'Overview'}</p>
         {p.body.map((b: any) => <p class="lead">{t(b, lang)}</p>)}
-        <p class="credit"><a class="link-line" href={p.source} target="_blank" rel="noopener">{t(ui.source, lang)}: {new URL(p.source).host} ↗</a></p>
+        <p class="credit"><a class="link-line" href={p.source} target="_blank" rel="noopener">{ar ? 'الصفحة الأصلية في الموقع الرسمي' : 'Original page on the official site'} ↗</a> · <a class="link-line" href={url(lang, '/sources/')}>{t(ui.nav.sources, lang)}</a></p>
       </div>
       <div class="stack">
         <div>
@@ -84,9 +85,9 @@ const unitName: Record<string, any> = { m3: { ar: 'متر مكعب', en: 'cubic 
     <div class="wrap">
       <div class="head-row"><div><p class="eyebrow">{ar ? 'البيانات الفنية' : 'Technical data'}</p><h2 class="mt-s">{ar ? 'ما نشرته المجموعة فقط.' : 'Only what the group has published.'}</h2></div></div>
       <dl class="specs">
-        {p.specs.map((s: any) => <div><dt>{t(s.k, lang)}</dt><dd>{t(s.v, lang)}</dd><span class="src-tag">{srcLabel(s.src)}</span></div>)}
-        {p.unit !== 'service' && <div><dt>{ar ? 'وحدة التسعير في النموذج' : 'Quote unit in the form'}</dt><dd>{t(unitName[p.unit], lang)}</dd><span class="src-tag">{ar ? 'افتراض للنموذج' : 'form assumption'}</span></div>}
-        {p.sizes && <div><dt>{ar ? 'المقاسات / الدرجات' : 'Sizes / grades'}</dt><dd>{t(p.sizes, lang)}</dd><span class="src-tag">—</span></div>}
+        {p.specs.map((s: any) => <div><dt>{t(s.k, lang)}</dt><dd>{t(s.v, lang)}</dd></div>)}
+        {p.unit !== 'service' && <div><dt>{ar ? 'وحدة التسعير في النموذج' : 'Quote unit in the form'}</dt><dd>{t(unitName[p.unit], lang)}</dd></div>}
+        {p.sizes && <div><dt>{ar ? 'المقاسات / الدرجات' : 'Sizes / grades'}</dt><dd>{t(p.sizes, lang)}</dd></div>}
       </dl>
       {!p.specs.length && <p class="note mt-m">{ar ? 'لم تنشر المجموعة بيانات فنية لهذا المنتج. تُضاف الجداول الفنية بعد اعتمادها من الإدارة الفنية.' : 'The group has not published technical data for this product. Technical tables can be added once approved by the technical department.'}</p>}
 

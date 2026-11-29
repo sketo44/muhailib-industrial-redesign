@@ -25,6 +25,7 @@ export const ui = {
     news: { ar: 'الأخبار', en: 'News' },
     careers: { ar: 'الوظائف', en: 'Careers' },
     contact: { ar: 'تواصل معنا', en: 'Contact' },
+    sources: { ar: 'المصادر والتحقق', en: 'Sources & verification' },
     quote: { ar: 'طلب عرض سعر', en: 'Request a Quote' },
   },
   disclaimer: {
@@ -58,3 +59,26 @@ export const ui = {
     en: 'All information is taken from the group’s two official websites and its published profile. The logo and official photos belong to Al-Muhaylib Group and are used for presentation only.',
   },
 };
+
+/**
+ * Number + counted noun with correct agreement.
+ * Arabic: 1 → "مصنع واحد", 2 → "مصنعان", 3–10 → "٣ مصانع" (plural), 11+ → "١٢ مصنعًا" (singular accusative).
+ */
+const NOUNS = {
+  plant: { ar: ['مصنع واحد', 'مصنعان', 'مصانع', 'مصنعًا', 'لا توجد مصانع'], en: ['plant', 'plants'] },
+  crusher: { ar: ['كسارة واحدة', 'كسارتان', 'كسارات', 'كسارة', 'لا توجد كسارات'], en: ['crusher', 'crushers'] },
+  document: { ar: ['وثيقة واحدة', 'وثيقتان', 'وثائق', 'وثيقة', 'لا توجد وثائق'], en: ['document', 'documents'] },
+  product: { ar: ['منتج واحد', 'منتجان', 'منتجات', 'منتجًا', 'لا توجد منتجات'], en: ['product', 'products'] },
+  project: { ar: ['مشروع واحد', 'مشروعان', 'مشاريع', 'مشروعًا', 'لا توجد مشاريع'], en: ['project', 'projects'] },
+  result: { ar: ['نتيجة واحدة', 'نتيجتان', 'نتائج', 'نتيجة', 'لا توجد نتائج'], en: ['result', 'results'] },
+  region: { ar: ['منطقة واحدة', 'منطقتان', 'مناطق', 'منطقة', 'لا توجد مناطق'], en: ['region', 'regions'] },
+};
+export function count(lang, n, kind) {
+  const f = NOUNS[kind][lang];
+  if (lang === 'en') return `${n} ${n === 1 ? f[0] : f[1]}`;
+  if (n === 0) return f[4];
+  if (n === 1) return f[0];
+  if (n === 2) return f[1];
+  if (n <= 10) return `${n} ${f[2]}`;
+  return `${n} ${f[3]}`;
+}

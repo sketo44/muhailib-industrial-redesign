@@ -60,13 +60,13 @@ menu?.addEventListener('keydown', (e) => {
 matchMedia('(min-width: 1100px)').addEventListener('change', (m) => m.matches && menu?.hasAttribute('data-open') && setMenu(false));
 
 /* ---------------- Toasts ---------------- */
-const toastBox = $('.toasts');
+const toastBox = $('body > .toasts');
 export function toast(html, ms = 3200) {
   const el = document.createElement('div');
   el.className = 'toast';
   el.setAttribute('role', 'status');
   el.innerHTML = html;
-  toastBox.append(el);
+  (document.querySelector('dialog[open] .toasts') || toastBox).append(el);
   if (motionOK()) gsap.from(el, { y: 24, opacity: 0, scale: 0.96, duration: 0.5, ease: 'back.out(1.6)' });
   setTimeout(() => {
     if (motionOK()) gsap.to(el, { y: 12, opacity: 0, duration: 0.3, onComplete: () => el.remove() });
@@ -78,21 +78,54 @@ window.mgcToast = toast;
 /* ---------------- Quote list (store + drawer + buttons) ---------------- */
 const drawer = $('[data-drawer]');
 const list = $('[data-drawer-list]');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let renderedKey = '';
+function syncButtons(slugs) {
+  $$('[data-quote-count]').forEach((c) => { c.textContent = slugs.length; c.dataset.n = slugs.length; });
+  $$('.add-quote[data-slug]').forEach((b) => {
+    const on = slugs.includes(b.dataset.slug);
+    b.setAttribute('aria-pressed', String(on));
+    const off = b.querySelector('[data-state="off"]'), yes = b.querySelector('[data-state="on"]');
+    if (off && yes) { off.hidden = on; yes.hidden = !on; }
+  });
+}
 function renderQuote() {
-  const items = quote.get();
-  $$('[data-quote-count]').forEach((c) => { c.textContent = items.length; c.dataset.n = items.length; });
-  $$('.add-quote[data-slug]').forEach((b) => b.setAttribute('aria-pressed', String(items.includes(b.dataset.slug))));
+  const items = quote.items();
+  const slugs = items.map((x) => x.s);
+  syncButtons(slugs);
   if (!list) return;
-  $$('.q-item', list).forEach((n) => n.remove());
   $('[data-drawer-empty]', list).hidden = items.length > 0;
-  $('[data-drawer-go]')?.toggleAttribute('aria-disabled', false);
-  for (const slug of items) {
-    const p = productIndex[slug];
+  $('[data-drawer-go]')?.setAttribute('aria-disabled', String(items.length === 0));
+  const key = slugs.join('|');
+  if (key === renderedKey) { // quantities only: update values in place (keeps focus while typing)
+    for (const it of items) { const inp = list.querySelector(`[data-q-slug="${it.s}"] input`); if (inp && document.activeElement !== inp) inp.value = it.q ?? ''; }
+    return;
+  }
+  renderedKey = key;
+  $$('.q-item', list).forEach((n) => n.remove());
+  for (const it of items) {
+    const p = productIndex[it.s];
     if (!p) continue;
     const row = document.createElement('div');
     row.className = 'q-item';
-    row.innerHTML = `<img src="${p.img}" alt="" width="64" height="64" loading="lazy"><a href="${p.href}">${p.n}</a><button type="button" aria-label="${strings.remove}: ${p.n}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
-    $('button', row).addEventListener('click', () => { quote.remove(slug); });
+    row.dataset.qSlug = it.s;
+    const thumb = p.img ? `<img src="${p.img}" alt="" width="64" height="64" loading="lazy">` : `<span class="q-plate" aria-hidden="true"></span>`;
+    const qty = p.u === 'service'
+      ? `<span class="dim" style="font-size:12px">${strings.service}</span>`
+      : `<div class="q-qty" role="group" aria-label="${strings.qty}: ${esc(p.n)}"><button type="button" data-q="-1" aria-label="${strings.less}">−</button><input type="number" inputmode="numeric" min="0" max="${p.max}" step="1" value="${it.q ?? p.def}" aria-label="${strings.qty} (${esc(p.ul)})"><span class="u">${esc(p.ul)}</span><button type="button" data-q="1" aria-label="${strings.more}">+</button></div>`;
+    row.innerHTML = `${thumb}<div class="q-main"><a href="${p.href}">${esc(p.n)}</a>${qty}</div><button type="button" class="q-del" aria-label="${strings.remove}: ${esc(p.n)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    if (it.q == null && p.u !== 'service') quote.setQty(it.s, p.def);
+    row.querySelector('.q-del').addEventListener('click', () => {
+      if (motionOK()) gsap.to(row, { opacity: 0, height: 0, paddingBlock: 0, duration: 0.3, onComplete: () => quote.remove(it.s) });
+      else quote.remove(it.s);
+      toast(`${strings.removed}: <b>${esc(p.n)}</b>`, 2200);
+    });
+    const inp = row.querySelector('input');
+    if (inp) {
+      const commit = (v) => { const n = Math.max(0, Math.min(p.max, Math.round(Number(v) || 0))); inp.value = n; quote.setQty(it.s, n); };
+      inp.addEventListener('change', () => commit(inp.value));
+      row.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => commit(Number(inp.value || 0) + Number(b.dataset.q) * p.step)));
+    }
     list.append(row);
   }
 }
@@ -105,13 +138,22 @@ document.addEventListener('click', (e) => {
   const slug = b.dataset.slug;
   const on = quote.toggle(slug);
   const name = productIndex[slug]?.n || '';
-  toast(`<span>${on ? strings.added : strings.removed}: <b>${name}</b></span>${on ? ` <button type="button" class="link-line" data-open-drawer style="background:none;border:0;padding:0;font-weight:700">${strings.view}</button>` : ''}`);
+  toast(`<span>${on ? strings.added : strings.removed}: <b>${esc(name)}</b></span>${on ? ` <button type="button" class="link-line" data-open-drawer style="background:none;border:0;padding:0;font-weight:700">${strings.view}</button>` : ''}`);
   const pill = $('.quote-pill');
   if (on && pill && motionOK()) gsap.fromTo(pill, { scale: 1 }, { scale: 1.18, yoyo: true, repeat: 1, duration: 0.18, ease: 'power2.out' });
 });
+let undoBuffer = null;
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-open-drawer]')) { drawer?.showModal(); }
   if (e.target.closest('[data-close-drawer]')) drawer?.close();
+  if (e.target.closest('[data-clear-quote]')) {
+    const saved = quote.items();
+    if (!saved.length) return;
+    quote.clear();
+    undoBuffer = saved;
+    toast(`${strings.cleared} <button type="button" class="link-line" data-undo-clear style="background:none;border:0;padding:0;font-weight:700">${strings.undo}</button>`, 5000);
+  }
+  if (e.target.closest('[data-undo-clear]') && undoBuffer) { quote.set(undoBuffer); undoBuffer = null; }
 });
 drawer?.addEventListener('click', (e) => { if (e.target === drawer) drawer.close(); });
 
@@ -213,23 +255,33 @@ function runCounter(el) {
   gsap.to(o, { v: to, duration: isYear ? 1.6 : 2.2, ease: 'power3.out', onUpdate: () => (el.textContent = isYear ? String(Math.round(o.v)) : counterFmt.format(Math.round(o.v))) });
 }
 
+// Low-power path: touch devices / narrow screens get the same content with cheaper motion
+// (no scrubbed parallax, headings fade instead of word-splitting).
+const lite = !fine.matches || innerWidth < 900;
+// Below-the-fold motion is set up when the browser is idle so it never delays first paint.
+const onIdle = (cb) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 600 }) : setTimeout(cb, 120));
+onIdle(() => {
 if (motionOK()) {
   $$('.reveal-words').forEach((el) => {
+    const inHero = !!el.closest('.hero');
+    if (inHero) return; // hero headline animates in CSS (no JS on the critical path)
+    if (lite) {
+      gsap.from(el, { opacity: 0, y: 18, duration: 0.8, ease: 'expo.out', delay: inHero ? 0.1 : 0, scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 90%' } });
+      return;
+    }
     splitWords(el);
     const words = $$('.w > span', el);
-    gsap.from(words, { yPercent: 110, duration: 1.05, ease: 'expo.out', stagger: 0.045, scrollTrigger: el.closest('.hero') ? undefined : { trigger: el, start: 'top 88%' }, delay: el.closest('.hero') ? 0.45 : 0 });
+    gsap.from(words, { yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.04, scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%' }, delay: inHero ? 0.15 : 0 });
   });
-  $$('.fade-up').forEach((el) => gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', delay: Number(el.dataset.delay || 0), scrollTrigger: { trigger: el, start: 'top 90%' } }));
-  $$('.img-reveal').forEach((el) => gsap.to(el, { clipPath: 'inset(0 0 0% 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: el, start: 'top 85%' } }));
-  $$('[data-parallax]').forEach((el) => {
-    const img = $('img', el) || el;
-    gsap.fromTo(img, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
-  const heroImg = $('.hero__media img');
-  if (heroImg) {
-    gsap.fromTo(heroImg, { scale: 1.14 }, { scale: 1, duration: 2.6, ease: 'expo.out' });
-    gsap.to(heroImg, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.from('.hero .fade-in', { opacity: 0, y: 20, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.9 });
+  ScrollTrigger.batch('.fade-up', { start: 'top 92%', once: true, onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06 }) });
+  ScrollTrigger.batch('.img-reveal', { start: 'top 88%', once: true, onEnter: (els) => gsap.to(els, { clipPath: 'inset(0 0 0% 0)', duration: 1.2, ease: 'expo.inOut', stagger: 0.1 }) });
+  if (!lite) {
+    $$('[data-parallax]').forEach((el) => {
+      const img = $('img', el) || el;
+      gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
+    });
+    const heroMedia = $('.hero__media');
+    if (heroMedia) gsap.to(heroMedia, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 } });
   }
   $$('.datum[data-draw]').forEach((d) => gsap.fromTo(d, { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: d, start: 'top 90%', end: 'top 40%', scrub: true } }));
   const bar = $('.timeline .bar');
@@ -239,6 +291,7 @@ if (motionOK()) {
   const bar = $('.timeline .bar'); if (bar) bar.style.height = '100%';
 }
 $$('.counter').forEach((el) => ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => runCounter(el) }));
+});
 
 /* ---------------- Capabilities scrollytelling ---------------- */
 const capSteps = $$('.cap-step');
@@ -275,26 +328,33 @@ document.addEventListener('pointermove', (e) => {
 }, { passive: true });
 
 /* ---------------- Cover-flow rail ---------------- */
+// Reads all geometry first, then writes (no layout thrashing); 3D tilt only on fine pointers.
 $$('[data-rail]').forEach((rail) => {
   const track = $('.rail__track', rail);
   const items = $$('.rail__item', track);
   const bar = $('.rail__progress i', rail);
+  const tilt = motionOK() && !lite;
+  let ticking = false;
   const update = () => {
-    const max = track.scrollWidth - track.clientWidth;
+    ticking = false;
+    const sw = track.scrollWidth, cw = track.clientWidth;
+    const max = sw - cw;
     const p = max > 0 ? Math.abs(track.scrollLeft) / max : 0;
-    if (bar) { bar.style.inlineSize = `${Math.max(12, (track.clientWidth / track.scrollWidth) * 100)}%`; bar.style.insetInlineStart = `${p * (100 - parseFloat(bar.style.inlineSize))}%`; }
-    if (!motionOK()) return;
-    const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
-    items.forEach((it) => {
-      const r = it.getBoundingClientRect();
-      const d = Math.max(-1, Math.min(1, (r.left + r.width / 2 - mid) / (track.clientWidth / 1.3)));
-      it.style.transform = `rotateY(${-d * 14}deg) scale(${1 - Math.abs(d) * 0.08})`;
-      it.style.opacity = String(1 - Math.abs(d) * 0.35);
+    const tr = tilt ? track.getBoundingClientRect() : null;
+    const rects = tilt ? items.map((it) => it.getBoundingClientRect()) : null;
+    const w = Math.max(12, (cw / sw) * 100);
+    if (bar) { bar.style.inlineSize = `${w}%`; bar.style.insetInlineStart = `${p * (100 - w)}%`; }
+    if (!tilt) return;
+    const mid = tr.left + cw / 2;
+    rects.forEach((r, i) => {
+      const d = Math.max(-1, Math.min(1, (r.left + r.width / 2 - mid) / (cw / 1.3)));
+      items[i].style.transform = `rotateY(${(-d * 12).toFixed(2)}deg) scale(${(1 - Math.abs(d) * 0.06).toFixed(3)})`;
     });
   };
-  track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-  addEventListener('resize', update);
-  update();
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  track.addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  queue();
   $$('[data-rail-dir]', rail).forEach((b) => b.addEventListener('click', () => {
     const dir = Number(b.dataset.railDir) * (rtl ? -1 : 1);
     track.scrollBy({ left: dir * (items[0]?.offsetWidth || 300) * 1.05, behavior: motionOK() ? 'smooth' : 'auto' });

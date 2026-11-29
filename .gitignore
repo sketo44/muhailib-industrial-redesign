@@ -7,3 +7,5 @@ playwright-report/
 source-assets/
 .claude/
 *.tmp.mjs
+.impeccable/hook.cache.json
+.shots-final/

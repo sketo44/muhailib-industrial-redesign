@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import Img from '../../../components/Img.astro';
 import CtaBand from '../../../components/CtaBand.astro';
-import { langPaths, t, url, ui } from '../../../i18n.js';
+import { langPaths, t, url, ui, count } from '../../../i18n.js';
 import { projects, sectors } from '../../../data/content.js';
 import { regions } from '../../../data/factories.js';
 
@@ -13,26 +13,26 @@ const ar = lang === 'ar';
 const used = [...new Set(projects.map((p) => p.sector))];
 ---
 <Base lang={lang} path="/projects/" title={t(ui.nav.projects, lang)} description={ar ? 'مشاريع وردت في سجل خبرات مجموعة المهيلب.' : 'Projects listed in the Al-Muhaylib Group track record.'}>
-  <PageHero lang={lang} image="neom-piling" eyebrow={ar ? `${projects.length} مشاريع موثقة` : `${projects.length} documented projects`} title={ar ? 'المشاريع والإنجازات.' : 'Projects & achievements.'} lead={ar ? 'المشاريع المدرجة في صفحة «خبراتنا» بالموقع الرسمي، إضافة إلى مشاركة المجموعة في نيوم. نذكر دور المجموعة كما ورد في المصدر دون تضخيم.' : 'Projects listed on the official “Our experience” page, plus the group’s NEOM participation. The group’s role is stated as the source words it, without embellishment.'} crumbs={[[url(lang, '/projects/'), t(ui.nav.projects, lang)]]} />
+  <PageHero lang={lang} image="neom-piling" eyebrow={ar ? `${count(lang, projects.length, 'project')} موثقة` : `${count(lang, projects.length, 'project')} documented`} title={ar ? 'المشاريع والإنجازات.' : 'Projects & achievements.'} lead={ar ? 'المشاريع المدرجة في صفحة «خبراتنا» بالموقع الرسمي، إضافة إلى مشاركة المجموعة في نيوم. نذكر دور المجموعة كما ورد في المصدر دون تضخيم.' : 'Projects listed on the official “Our experience” page, plus the group’s NEOM participation. The group’s role is stated as the source words it, without embellishment.'} crumbs={[[url(lang, '/projects/'), t(ui.nav.projects, lang)]]} />
   <section class="section surface-ink" style="padding-block-start:var(--s-6)">
     <div class="wrap" data-projects>
       <div class="chips" role="group" aria-label={ar ? 'تصفية حسب القطاع' : 'Filter by sector'}>
         <button type="button" class="chip" data-sector="all" aria-pressed="true">{ar ? 'الكل' : 'All'} <span class="n">{projects.length}</span></button>
         {used.map((s) => <button type="button" class="chip" data-sector={s} aria-pressed="false">{t(sectors[s], lang)} <span class="n">{projects.filter((p) => p.sector === s).length}</span></button>)}
       </div>
-      <div class="p-grid mt-m" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))">
+      <ol class="proj-index mt-m">
         {projects.map((p, i) => (
-          <article class="p-card" data-sector-item={p.sector}>
-            <span class="light" aria-hidden="true"></span>
-            <div class="p-card__media skeleton" style="aspect-ratio:4/3"><Img k={p.images[0]} lang={lang} sizes="(min-width:1000px) 30vw, 92vw" alt={t(p.title, lang)} /><span class="p-card__tag">{t(sectors[p.sector], lang)}</span></div>
-            <div class="p-card__body">
-              <span class="mono-label">{String(i + 1).padStart(2, '0')} · {t(regions[p.region], lang)}</span>
-              <h2 class="p-card__title"><a href={url(lang, `/projects/${p.slug}/`)}>{t(p.title, lang)}</a></h2>
-              <p class="p-card__sum">{t(p.role, lang)}</p>
+          <li class="proj-item" data-sector-item={p.sector}>
+            <span class="idx">{String(i + 1).padStart(2, '0')}</span>
+            <span class="thumb"><Img k={p.images[0]} lang={lang} sizes="128px" alt="" /></span>
+            <div class="txt">
+              <h2><a href={url(lang, `/projects/${p.slug}/`)}>{t(p.title, lang)}</a></h2>
+              <p class="dim">{t(p.role, lang)}</p>
             </div>
-          </article>
+            <div class="meta"><span class="tag">{t(sectors[p.sector], lang)}</span><span class="mono-label">{t(regions[p.region], lang)}</span></div>
+          </li>
         ))}
-      </div>
+      </ol>
       <p class="note mt-l">{ar ? 'صور المشاريع أرشيفية بدقة منخفضة كما نُشرت في الموقع الرسمي. يُوصى بتزويد صور عالية الدقة وتفاصيل (السنة، الكميات، الجهة المالكة) قبل الإطلاق.' : 'Project photos are low-resolution archive images as published on the official site. High-resolution images and details (year, volumes, owner) are recommended before launch.'}</p>
     </div>
   </section>

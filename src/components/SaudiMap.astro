@@ -1,83 +1,92 @@
 ---
 import map from '../data/map.generated.json';
 import { factories, crushers, regions as regionMeta, headOffice } from '../data/factories.js';
-import { ui, t, url } from '../i18n.js';
+import { products } from '../data/content.js';
+import { ui, t, url, count } from '../i18n.js';
 import Icon from './Icon.astro';
 interface Props { lang: 'ar' | 'en'; compact?: boolean; }
-const { lang, compact = false } = Astro.props;
+const { lang } = Astro.props;
+const ar = lang === 'ar';
 const active = new Set(Object.keys(regionMeta));
 const facBy = (iso: string) => factories.filter((f) => f.region === iso);
 const crBy = (iso: string) => crushers.filter((c) => c.region === iso);
-const srcName = (s: string) => (s === 'S1' ? 'mgcgroup-sa.com' : s === 'S2' ? 'almuhailibgroup.com.sa' : 'Profile');
 const order = ['SA-05', 'SA-01', 'SA-04', 'SA-03', 'SA-07', 'SA-06'];
+const serviceProducts: Record<string, string[]> = {
+  'ready-mix-concrete': ['ready-mix-concrete'],
+  'cement-blocks': ['hollow-block', 'solid-block'],
+  'cement-products': [],
+  precast: ['new-jersey-barriers', 'safety-barriers', 'battery-rooms', 'light-pole-bases'],
+};
 const serviceName: Record<string, { ar: string; en: string }> = {
   'ready-mix-concrete': { ar: 'خرسانة جاهزة', en: 'Ready-mix' },
-  'cement-blocks': { ar: 'بلوك', en: 'Blocks' },
+  'cement-blocks': { ar: 'بلوك أسمنتي', en: 'Cement blocks' },
   'cement-products': { ar: 'منتجات أسمنتية', en: 'Cement products' },
   precast: { ar: 'خرسانة سابقة الصب', en: 'Precast' },
 };
-// label nudges (map units) so labels don't sit on top of pins
+const precisionLabel = (p: string) => (p === 'exact' ? t(ui.exact, lang) : p === 'city' ? t(ui.approx, lang) : t(ui.noPin, lang));
+const summary = (iso: string) => `${count(lang, facBy(iso).length, 'plant')} · ${count(lang, crBy(iso).length, 'crusher')}`;
 const nudge: Record<string, [number, number]> = { 'SA-05': [-6, -34], 'SA-01': [30, 40], 'SA-04': [0, 30], 'SA-03': [-20, 40], 'SA-07': [20, 40], 'SA-06': [0, 0] };
-const hasExtras = (iso: string) => facBy(iso).length + crBy(iso).length;
 ---
 <div class="atlas" data-atlas data-lang={lang}>
-  <div class="atlas__stage" data-stage>
+  <div class="atlas__stage" data-stage data-lenis-prevent>
     <div class="atlas__legend" aria-hidden="true">
-      <span><i style="background:var(--mgc-red)"></i>{lang === 'ar' ? 'مصنع — موقع من رابط الخرائط الرسمي' : 'Plant — official map link'}</span>
-      <span><i style="background:var(--ink);border:2px solid var(--mgc-red)"></i>{lang === 'ar' ? 'مصنع — موقع تقريبي (المدينة)' : 'Plant — approximate (city)'}</span>
-      <span><i style="background:#fff;border-radius:1px"></i>{lang === 'ar' ? 'الإدارة العامة' : 'Head office'}</span>
+      <span><i style="background:var(--mgc-red)"></i>{ar ? 'مصنع — موقع من رابط الخرائط الرسمي' : 'Plant — official map link'}</span>
+      <span><i style="background:var(--ink);border:2px solid var(--mgc-red)"></i>{ar ? 'مصنع — موقع تقريبي على مستوى المدينة' : 'Plant — approximate (city level)'}</span>
+      <span><i style="background:#fff;border-radius:1px"></i>{ar ? 'الإدارة العامة' : 'Head office'}</span>
     </div>
-    <svg class="atlas__svg" viewBox={map.viewBox} role="group" aria-label={lang === 'ar' ? 'خريطة مناطق المملكة ومصانع المجموعة' : 'Map of Saudi regions and group plants'} data-svg>
+    <svg class="atlas__svg" viewBox={map.viewBox} role="group" aria-label={ar ? 'خريطة مناطق المملكة ومصانع المجموعة' : 'Map of Saudi regions and group plants'} data-svg>
       <g data-viewport>
         <path class="country" d={map.country} />
         {map.regions.map((r) => {
           const isActive = active.has(r.iso);
-          const factoryCount = facBy(r.iso).length;
-          const cls = isActive ? (factoryCount ? 'region active' : 'region crusher-only') : 'region';
+          const n = facBy(r.iso).length;
+          const cls = isActive ? (n ? 'region active' : 'region crusher-only') : 'region';
           return (
-            <path class={cls} d={r.d} data-iso={r.iso} data-bbox={r.bbox.join(',')} data-name={lang === 'ar' ? r.ar : r.en}
-              data-count={isActive ? `${factoryCount} ${lang === 'ar' ? 'مصنع' : 'plants'} · ${crBy(r.iso).length} ${lang === 'ar' ? 'كسارة' : 'crushers'}` : (lang === 'ar' ? 'لا توجد مصانع منشورة' : 'No published plants')}
+            <path class={cls} d={r.d} data-iso={r.iso} data-bbox={r.bbox.join(',')} data-name={ar ? r.ar : r.en}
+              data-count={isActive ? summary(r.iso) : (ar ? 'لا توجد مصانع منشورة' : 'No published plants')}
               tabindex={isActive ? 0 : undefined} role={isActive ? 'button' : undefined}
-              aria-label={isActive ? `${lang === 'ar' ? r.ar : r.en}: ${factoryCount} ${lang === 'ar' ? 'مصنع' : 'plants'}` : undefined} />
+              aria-label={isActive ? `${ar ? r.ar : r.en}: ${summary(r.iso)}` : undefined} />
           );
         })}
         {map.regions.map((r) => {
           const n = nudge[r.iso] || [0, 0];
-          return <text class:list={['label', { muted: !active.has(r.iso) }]} x={r.cx + n[0]} y={r.cy + n[1]} data-base-size={active.has(r.iso) ? 13 : 11}>{lang === 'ar' ? r.ar.replace('منطقة ', '') : r.en}</text>;
+          return <text class:list={['label', { muted: !active.has(r.iso) }]} x={r.cx + n[0]} y={r.cy + n[1]} data-base-size={active.has(r.iso) ? 13 : 11}>{ar ? r.ar.replace('منطقة ', '').replace('المنطقة ', '') : r.en}</text>;
         })}
-        <g class="hq" data-hq transform={`translate(${map.hq[0]} ${map.hq[1]})`}><rect x="-5" y="-5" width="10" height="10" data-r="5" /></g>
+        <g class="hq" data-hq transform={`translate(${map.hq[0]} ${map.hq[1]})`}><rect x="-5" y="-5" width="10" height="10" /></g>
         {map.points.map((p) => {
           const f = factories.find((x) => x.slug === p.slug)!;
           return (
             <g class:list={['pin', { city: p.precision === 'city' }]} data-pin={p.slug} data-region={p.region} transform={`translate(${p.xy[0]} ${p.xy[1]})`} tabindex="0" role="button"
-              aria-label={`${t(f.name, lang)} — ${p.precision === 'city' ? t(ui.approx, lang) : t(ui.exact, lang)}`} data-name={t(f.name, lang)} data-count={p.precision === 'city' ? t(ui.approx, lang) : t(ui.exact, lang)}>
-              <circle class="pulse" r="5" data-r="5" />
-              <circle class="core" r="5" data-r="5" />
+              aria-label={`${t(f.name, lang)} — ${precisionLabel(p.precision)}`} data-name={t(f.name, lang)} data-count={precisionLabel(p.precision)}>
+              <circle class="hit" r="14" />
+              {p.precision === 'exact' && <circle class="pulse" r="5" />}
+              <circle class="core" r="5" />
             </g>
           );
         })}
       </g>
     </svg>
-    <div class="atlas__tip" data-tip role="tooltip"><b></b><span></span></div>
+    <div class="atlas__tip" data-tip aria-hidden="true"><b></b><span></span></div>
+    <p class="atlas__hint" data-hint>{ar ? 'اضغط على منطقة للتكبير، ثم اسحب للتحريك' : 'Tap a region to zoom, then drag to pan'}</p>
     <div class="atlas__controls">
-      <button type="button" data-zoom="in" aria-label={lang === 'ar' ? 'تكبير' : 'Zoom in'}>+</button>
-      <button type="button" data-zoom="out" aria-label={lang === 'ar' ? 'تصغير' : 'Zoom out'}>−</button>
-      <button type="button" data-zoom="reset" aria-label={lang === 'ar' ? 'عرض المملكة كاملة' : 'Show whole Kingdom'}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
+      <button type="button" data-zoom="in" aria-label={ar ? 'تكبير' : 'Zoom in'}>+</button>
+      <button type="button" data-zoom="out" aria-label={ar ? 'تصغير' : 'Zoom out'}>−</button>
+      <button type="button" data-zoom="reset" aria-label={ar ? 'عرض المملكة كاملة' : 'Show whole Kingdom'}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
     </div>
-    <p class="atlas__attr">{lang === 'ar' ? 'حدود المناطق: Natural Earth (ملكية عامة) — حدود توضيحية مبسّطة' : 'Region boundaries: Natural Earth (public domain) — simplified, illustrative'}</p>
+    <p class="atlas__attr">{ar ? 'حدود المناطق: Natural Earth (ملكية عامة) — مبسّطة وتوضيحية' : 'Region boundaries: Natural Earth (public domain) — simplified, illustrative'}</p>
   </div>
 
-  <aside class="atlas__panel" data-panel aria-live="polite">
+  <aside class="atlas__panel" data-panel data-lenis-prevent aria-live="polite">
     <section data-region-panel="overview">
       <header>
-        <p class="eyebrow">{lang === 'ar' ? 'شبكة الإنتاج' : 'Production network'}</p>
-        <h3 class="mt-s">{lang === 'ar' ? 'اختر منطقة لعرض مصانعها' : 'Select a region to see its plants'}</h3>
-        <p class="dim mt-s" style="font-size:var(--fs-small)">{lang === 'ar' ? `${factories.length} مصنعًا و${crushers.length} كسارات وردت بالاسم في الموقعين الرسميين.` : `${factories.length} plants and ${crushers.length} crushers are named on the two official websites.`}</p>
+        <p class="eyebrow">{ar ? 'شبكة الإنتاج' : 'Production network'}</p>
+        <h3 class="mt-s" tabindex="-1">{ar ? 'اختر منطقة لعرض مصانعها' : 'Select a region to see its plants'}</h3>
+        <p class="dim mt-s" style="font-size:var(--fs-small)">{ar ? `${count(lang, factories.length, 'plant')} و${count(lang, crushers.length, 'crusher')} وردت بالاسم في المصادر الرسمية.` : `${count(lang, factories.length, 'plant')} and ${count(lang, crushers.length, 'crusher')} are named in the official sources.`}</p>
       </header>
       <div class="scroll">
         <ul class="region-list">
           {order.map((iso) => (
-            <li><button type="button" data-select-region={iso}><span>{t(regionMeta[iso], lang)}</span><span class="count">{facBy(iso).length} · {crBy(iso).length}</span></button></li>
+            <li><button type="button" data-select-region={iso}><span>{t(regionMeta[iso], lang)}</span><span class="count">{summary(iso)}</span></button></li>
           ))}
         </ul>
         <div class="fac">
@@ -85,42 +94,61 @@ const hasExtras = (iso: string) => facBy(iso).length + crBy(iso).length;
           <p class="addr">{t(headOffice.address, lang)}</p>
           <div class="phones"><a class="phone-link" href="tel:+966573797615"><Icon name="phone" />+966 57 379 7615</a><a class="phone-link" href={headOffice.maps} target="_blank" rel="noopener"><Icon name="pin" />{t(ui.openMaps, lang)}</a></div>
         </div>
-        {!compact && crushers.filter((c) => !c.region).map((c) => (
-          <div class="fac"><h4>{t(c.name, lang)}</h4><p class="addr">{lang === 'ar' ? 'لم تُحدَّد المنطقة الإدارية في المصدر' : 'Administrative region not stated in the source'}</p><div class="phones"><a class="phone-link" href={`tel:${c.phones[0].number}`}><Icon name="phone" />{c.phones[0].number}</a></div></div>
+        {crushers.filter((c) => !c.region).map((c) => (
+          <div class="fac"><h4>{t(c.name, lang)}</h4><p class="addr">{ar ? 'لم تُحدَّد المنطقة الإدارية في المصدر' : 'Administrative region not stated in the source'}</p><div class="phones"><a class="phone-link" href={`tel:${c.phones[0].number}`}><Icon name="phone" />{c.phones[0].number}</a></div></div>
         ))}
       </div>
     </section>
     {order.map((iso) => (
       <section data-region-panel={iso} hidden>
         <header>
-          <button type="button" class="panel-back" data-select-region="overview"><Icon name="back" />{lang === 'ar' ? 'كل المناطق' : 'All regions'}</button>
-          <h3>{t(regionMeta[iso], lang)}</h3>
-          <p class="dim" style="font-size:var(--fs-small)">{facBy(iso).length} {lang === 'ar' ? 'مصنع' : 'plants'} · {crBy(iso).length} {lang === 'ar' ? 'كسارة' : 'crushers'}</p>
+          <button type="button" class="panel-back" data-select-region="overview"><Icon name="back" />{ar ? 'كل المناطق' : 'All regions'}</button>
+          <h3 tabindex="-1">{t(regionMeta[iso], lang)}</h3>
+          <p class="dim" style="font-size:var(--fs-small)">{summary(iso)}</p>
         </header>
         <div class="scroll">
-          {facBy(iso).map((f) => (
-            <article class="fac" data-fac={f.slug}>
-              <h4><a href={url(lang, `/factories/${f.slug}/`)}>{t(f.name, lang)}</a></h4>
-              <p class="addr">{t(f.address, lang)}</p>
-              <div class="meta">
-                <span class:list={['tag', { 'tag--ok': f.precision === 'exact' }]}>{f.precision === 'exact' ? t(ui.exact, lang) : f.precision === 'city' ? t(ui.approx, lang) : t(ui.noPin, lang)}</span>
-                {f.services.map((s) => <span class="tag">{t(serviceName[s], lang)}</span>)}
-                {f.licensed && <span class="tag tag--red">SASO</span>}
-              </div>
-              <div class="phones">
-                {f.phones.map((p) => <a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{p.number}<span class="src-tag">{srcName(p.src)}</span></a>)}
-                {f.maps && <a class="phone-link" href={f.maps} target="_blank" rel="noopener"><Icon name="pin" />{t(ui.openMaps, lang)}</a>}
-              </div>
-            </article>
-          ))}
+          {facBy(iso).map((f) => {
+            const prods = f.services.flatMap((s) => serviceProducts[s]).map((slug) => products.find((p) => p.slug === slug)!);
+            return (
+              <article class="fac fac--item" data-fac={f.slug}>
+                <button type="button" class="fac__toggle" aria-expanded="false" aria-controls={`fb-${f.slug}`} data-fac-toggle>
+                  <span><span class="fac__city">{t(f.city, lang)}</span><span class="fac__name">{t(f.name, lang)}</span></span>
+                  <span class:list={['dot', f.precision]} aria-hidden="true"></span>
+                </button>
+                <div class="fac__body" id={`fb-${f.slug}`} hidden data-fac-body>
+                  <p class="addr">{t(f.address, lang)}</p>
+                  <div class="meta">
+                    <span class:list={['tag', { 'tag--ok': f.precision === 'exact' }]}>{precisionLabel(f.precision)}</span>
+                    {f.licensed && <span class="tag tag--red">SASO</span>}
+                  </div>
+                  <p class="fac__label">{ar ? 'المنتجات والخدمات' : 'Products & services'}</p>
+                  {f.services.length ? (
+                    <div class="meta">
+                      {f.services.map((s) => <span class="tag">{t(serviceName[s], lang)}</span>)}
+                      {prods.map((p) => <a class="tag tag--link" href={url(lang, `/products/${p.slug}/`)}>{t(p.name, lang)}</a>)}
+                    </div>
+                  ) : <p class="addr">{ar ? 'لم تحدد المصادر منتجات هذا المصنع — يُؤكَّد التوفر عند الطلب.' : 'Sources do not specify this plant’s products — availability confirmed on request.'}</p>}
+                  <p class="fac__label">{ar ? 'أرقام التواصل المنشورة' : 'Published contact numbers'}</p>
+                  <div class="phones">
+                    {f.phones.map((p) => <a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{p.number}</a>)}
+                    {f.maps && <a class="phone-link" href={f.maps} target="_blank" rel="noopener"><Icon name="pin" />{t(ui.openMaps, lang)}</a>}
+                  </div>
+                  {f.phones.length > 1 && <p class="addr" style="font-size:var(--fs-micro)">{ar ? 'الرقمان منشوران في موقعين رسميين مختلفين.' : 'The two numbers appear on two different official websites.'}</p>}
+                  <div class="flex mt-s">
+                    <a class="btn btn--sm" href={url(lang, `/factories/${f.slug}/`)}>{ar ? 'صفحة المصنع' : 'Plant page'}</a>
+                    <a class="btn btn--sm btn--ghost" href={url(lang, `/quote/?plant=${f.slug}`)}>{ar ? 'اطلب عرض سعر' : 'Request a quote'}</a>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
           {crBy(iso).map((c) => (
             <article class="fac">
               <h4>{t(c.name, lang)}</h4>
-              <div class="meta"><span class="tag">{lang === 'ar' ? 'كسارة' : 'Crusher'}</span><span class="tag">{t(ui.noPin, lang)}</span></div>
-              <div class="phones">{c.phones.map((p) => <a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{p.number}<span class="src-tag">{srcName(p.src)}</span></a>)}</div>
+              <div class="meta"><span class="tag">{ar ? 'كسارة' : 'Crusher'}</span><span class="tag">{t(ui.noPin, lang)}</span></div>
+              <div class="phones">{c.phones.map((p) => <a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{p.number}</a>)}</div>
             </article>
           ))}
-          {!hasExtras(iso) && <p class="dim">—</p>}
         </div>
       </section>
     ))}

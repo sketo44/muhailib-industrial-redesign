@@ -1,32 +1,38 @@
 ---
 import Img from './Img.astro';
 import Icon from './Icon.astro';
+import Plate from './Plate.astro';
 import { url, t, ui } from '../i18n.js';
 import { categories } from '../data/content.js';
 import { media } from '../data/media.js';
 interface Props { lang: 'ar' | 'en'; p: any; }
 const { lang, p } = Astro.props;
+const ar = lang === 'ar';
 const cat = categories.find((c) => c.id === p.category);
-const illustrative = media[p.images[0]].kind === 'illustrative';
+const first = p.images[0];
+const illustrative = first && media[first].kind === 'illustrative';
 ---
 <article class="p-card" data-product={p.slug} data-cat={p.category} data-apps={p.apps.join(' ')} data-name={`${p.name.ar} ${p.name.en} ${p.summary.ar} ${p.summary.en}`.toLowerCase()}>
   <span class="light" aria-hidden="true"></span>
-  <div class="p-card__media skeleton">
-    <Img k={p.images[0]} lang={lang} sizes="(min-width: 1000px) 30vw, (min-width: 640px) 45vw, 92vw" alt={t(p.name, lang)} />
-    <span class="p-card__tag">{t(cat, lang)}</span>
-  </div>
+  {first ? (
+    <div class="p-card__media skeleton">
+      <Img k={first} lang={lang} sizes="(min-width: 1000px) 30vw, (min-width: 640px) 45vw, 92vw" alt={t(p.name, lang)} />
+      <span class="p-card__tag">{t(cat, lang)}</span>
+    </div>
+  ) : (
+    <div class="p-card__media"><Plate lang={lang} p={p} /></div>
+  )}
   <div class="p-card__body">
     <h3 class="p-card__title"><a href={url(lang, `/products/${p.slug}/`)}>{t(p.name, lang)}</a></h3>
     <p class="p-card__sum">{t(p.summary, lang)}</p>
     {illustrative && <p class="credit" style="margin:0">{t(ui.illustrative, lang)}</p>}
     <div class="p-card__foot">
       <span class="link-line" aria-hidden="true">{t(ui.details, lang)}</span>
-      {(
-        <button class="add-quote" type="button" data-slug={p.slug} aria-pressed="false" aria-label={`${t(ui.addToQuote, lang)}: ${t(p.name, lang)}`}>
-          <Icon name="plus" class="off" /><span class="off">{lang === 'ar' ? 'للتسعير' : 'Quote'}</span>
-          <Icon name="check" class="on" /><span class="on">{lang === 'ar' ? 'مُضاف' : 'Added'}</span>
-        </button>
-      )}
+      <button class="add-quote" type="button" data-slug={p.slug} aria-pressed="false">
+        <span data-state="off"><Icon name="plus" />{ar ? 'أضف للتسعير' : 'Add to quote'}</span>
+        <span data-state="on" hidden><Icon name="check" />{ar ? 'في قائمة التسعير' : 'In quote list'}</span>
+        <span class="sr-only">: {t(p.name, lang)}</span>
+      </button>
     </div>
   </div>
 </article>

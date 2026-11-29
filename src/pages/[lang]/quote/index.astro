@@ -5,13 +5,14 @@ import Icon from '../../../components/Icon.astro';
 import { langPaths, t, url, ui } from '../../../i18n.js';
 import { products, categories, cities, applications } from '../../../data/content.js';
 import { factories, regions } from '../../../data/factories.js';
+import { units } from '../../../data/units.js';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as 'ar' | 'en';
 const ar = lang === 'ar';
-const unit: Record<string, any> = { m3: { ar: 'م³', en: 'm³', step: 5, max: 99999, def: 50 }, pcs: { ar: 'قطعة', en: 'pcs', step: 100, max: 99999, def: 1000 }, m2: { ar: 'م²', en: 'm²', step: 10, max: 99999, def: 200 }, ton: { ar: 'طن', en: 't', step: 10, max: 99999, def: 100 }, service: { ar: 'زيارة', en: 'visit', step: 1, max: 99, def: 1 } };
+const unit = units;
 const data = {
-  products: Object.fromEntries(products.map((p) => [p.slug, { n: t(p.name, lang), u: p.unit, ul: t(unit[p.unit], lang), step: unit[p.unit].step, max: unit[p.unit].max, def: unit[p.unit].def, cat: p.category }])),
+  products: Object.fromEntries(products.map((p) => [p.slug, { n: t(p.name, lang), u: p.unit, ul: t(unit[p.unit].label, lang), step: unit[p.unit].step, max: unit[p.unit].max, def: unit[p.unit].def, cat: p.category }])),
   plants: factories.map((f) => ({ slug: f.slug, n: t(f.name, lang), r: f.region, rn: t(regions[f.region], lang) })),
   cities: Object.fromEntries(cities.map((c) => [c.id, { n: t(c, lang), r: c.region }])),
   apps: Object.fromEntries(applications.map((a) => [a.id, t(a, lang)])),
@@ -21,13 +22,18 @@ const data = {
     phone: ar ? 'أدخل رقم جوال سعودي صحيح مثل 05xxxxxxxx.' : 'Enter a valid Saudi mobile such as 05xxxxxxxx.',
     email: ar ? 'صيغة البريد الإلكتروني غير صحيحة.' : 'Email format is not valid.',
     consent: ar ? 'يلزم الإقرار للمتابعة.' : 'Please confirm to continue.',
-    suggested: ar ? 'مقترح لمدينتك' : 'Suggested for your city',
-    noPlant: ar ? 'لا يوجد مصنع منشور في منطقة هذه المدينة — سيحدد فريق المبيعات أقرب مصنع.' : 'No published plant in this city’s region — sales will choose the nearest plant.',
+    regionPlants: ar ? 'مصانع {r} — مرتبة حسب المنطقة الإدارية، وليس حسب المسافة' : 'Plants in {r} — grouped by administrative region, not by distance',
+    noPlant: ar ? 'لا يوجد مصنع منشور في منطقة هذه المدينة — سيحدد فريق المبيعات المصنع المناسب.' : 'No published plant in this city’s region — sales will choose a suitable plant.',
     salesDecide: ar ? 'يحدده فريق المبيعات' : 'Let sales decide',
     keepHolding: ar ? 'استمر بالضغط لتأكيد الإرسال' : 'Keep holding to confirm',
     none: '—',
     yes: ar ? 'نعم' : 'Yes', no: ar ? 'لا' : 'No',
     edit: ar ? 'تعديل' : 'Edit',
+    service: ar ? 'خدمة — يحدد نطاقها الفريق الفني' : 'Service — scope agreed with the technical team',
+    errSummary: ar ? 'يرجى تصحيح الحقول التالية:' : 'Please fix the following:',
+    region: ar ? 'المنطقة' : 'Region',
+    restored: ar ? 'تمت استعادة بيانات طلبك من هذه الجلسة.' : 'Your request was restored from this session.',
+    labels: { products: ar ? 'المنتجات' : 'Products', city: ar ? 'المدينة' : 'City', ptype: ar ? 'نوع المشروع' : 'Project type', details: ar ? 'تفاصيل المشروع' : 'Project details', name: ar ? 'الاسم' : 'Name', company: ar ? 'اسم الشركة' : 'Company', phone: ar ? 'رقم الجوال' : 'Mobile', email: ar ? 'البريد الإلكتروني' : 'Email', consent: ar ? 'الإقرار' : 'Confirmation' },
   },
 };
 const stepsTitles = ar ? ['المنتجات', 'الكميات', 'الموقع والمصنع', 'بيانات التواصل', 'المراجعة'] : ['Products', 'Quantities', 'Site & plant', 'Contact', 'Review'];
@@ -39,6 +45,8 @@ const stepsTitles = ar ? ['المنتجات', 'الكميات', 'الموقع و
       <ol class="steps-nav" aria-label={ar ? 'مراحل الطلب' : 'Request steps'}>
         {stepsTitles.map((s, i) => <li data-state={i === 0 ? 'current' : 'todo'} aria-current={i === 0 ? 'step' : undefined}><span><span class="n">{String(i + 1).padStart(2, '0')}</span> <span class="t">{s}</span></span></li>)}
       </ol>
+      <p class="demo-flag" role="note"><span>{ar ? 'نسخة تجريبية' : 'Demo'}</span>{ar ? 'لن يُرسل هذا الطلب إلى مجموعة المهيلب أو أي جهة. تُحفظ البيانات مؤقتًا في هذه الجلسة من متصفحك فقط لتسهيل التنقل.' : 'This request will not be sent to Al-Muhaylib Group or anyone else. Data is kept temporarily in this browser session only, so you can move between steps.'}</p>
+      <div class="err-summary" data-err-summary role="alert" tabindex="-1" hidden></div>
       <form class="rfq" data-rfq novalidate>
         <!-- Step 1 -->
         <fieldset class="rfq-step" data-step="0" style="border:0;padding:0;margin:0">
@@ -85,7 +93,7 @@ const stepsTitles = ar ? ['المنتجات', 'الكميات', 'الموقع و
               <span class="err" data-err="ptype"></span>
             </div>
             <div class="field span-2"><span class="lbl">{ar ? 'المصنع المفضل' : 'Preferred plant'}</span>
-              <div class="choice-grid" data-plants><p class="dim">{ar ? 'اختر المدينة أولًا لعرض المصانع المقترحة.' : 'Choose a city first to see suggested plants.'}</p></div>
+              <div class="choice-grid" data-plants><p class="dim">{ar ? 'اختر المدينة أولًا لعرض مصانع منطقتها.' : 'Choose a city first to see the plants in its region.'}</p></div>
             </div>
             <div class="field span-2"><label for="details">{ar ? 'تفاصيل المشروع' : 'Project details'} <span class="req">*</span></label>
               <textarea id="details" name="details" required maxlength="1200" placeholder={ar ? 'مثال: صبة أساسات لمستودع، الحي، المواصفات أو اعتماد الاستشاري إن وجد…' : 'e.g. foundation pour for a warehouse, district, specifications or consultant approval if any…'}></textarea>

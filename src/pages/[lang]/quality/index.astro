@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import Img from '../../../components/Img.astro';
 import CtaBand from '../../../components/CtaBand.astro';
-import { langPaths, t, url, ui, asset } from '../../../i18n.js';
+import { langPaths, t, url, ui, asset, count } from '../../../i18n.js';
 import { certificates, company, capabilities } from '../../../data/content.js';
 import { largePath } from '../../../data/media.js';
 
@@ -25,7 +25,7 @@ const tx = (v: any) => (typeof v === 'string' ? v : t(v, lang));
     return (
       <section class:list={['section', gi % 2 ? 'surface-ink2' : 'surface-concrete']} style="padding-block:var(--s-8)">
         <div class="wrap">
-          <div class="head-row"><div><p class="eyebrow">{String(gi + 1).padStart(2, '0')}</p><h2 class="mt-s" style="font-size:var(--fs-h3)">{t(g.t, lang)}</h2></div><span class="mono-label">{items.length} {ar ? 'وثيقة' : 'documents'}</span></div>
+          <div class="head-row"><div><p class="eyebrow">{String(gi + 1).padStart(2, '0')}</p><h2 class="mt-s" style="font-size:var(--fs-h3)">{t(g.t, lang)}</h2></div><span class="mono-label">{count(lang, items.length, 'document')}</span></div>
           <div class="certs">
             {items.map((c) => (
               <button type="button" class="cert tilt" data-full={asset(largePath(c.image))} data-group={`q-${g.k}`} data-caption={`${t(c.title, lang)}${c.number ? ' — ' + c.number : ''}`} data-alt={t(c.title, lang)}>

@@ -16,11 +16,12 @@ const watch = (page) => {
 
 test.describe('every page', () => {
   test('all pages load without console errors, broken assets or horizontal overflow', async ({ page }) => {
-    test.setTimeout(pages.length * 8000);
+    test.setTimeout(pages.length * 9000);
     const errors = watch(page);
     const problems = [];
     for (const p of pages) {
       const res = await page.goto(p, { waitUntil: 'load' });
+      await page.waitForTimeout(700); // let idle-time motion setup run so its errors are caught
       if (!res || res.status() !== 200) problems.push(`${p} status ${res?.status()}`);
       const info = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -52,7 +53,7 @@ test.describe('every page', () => {
       for (const m of html.matchAll(/srcset="([^"]+)"/g)) m[1].split(',').forEach((s) => { const u = s.trim().split(' ')[0]; if (u.startsWith(base)) targets.add(u); });
     }
     const bad = [];
-    for (const u of targets) { const r = await request.get('http://localhost:4322' + u); if (r.status() !== 200) bad.push(`${r.status()} ${u}`); }
+    for (const u of targets) { const r = await request.get('http://localhost:' + (process.env.PW_PORT || '4322') + '' + u); if (r.status() !== 200) bad.push(`${r.status()} ${u}`); }
     expect(bad, bad.join('\n')).toEqual([]);
     expect(targets.size).toBeGreaterThan(100);
   });
@@ -160,8 +161,9 @@ test('product page: lightbox zoom and quote CTA', async ({ page }) => {
 
 test('RFQ: validation, plant suggestion, review and hold-to-confirm', async ({ page }) => {
   const requests = [];
-  page.on('request', (r) => { if (!r.url().startsWith('http://localhost:4322')) requests.push(r.url()); });
+  page.on('request', (r) => { if (!r.url().startsWith('http://localhost:' + (process.env.PW_PORT || '4322') + '')) requests.push(r.url()); });
   await page.goto('en/quote/');
+  await expect(page.locator('[data-rfq][data-ready]')).toHaveCount(1);
   const next = page.locator('[data-next]');
   await next.click();
   await expect(page.locator('[data-err="products"]')).not.toBeEmpty();
@@ -229,7 +231,7 @@ test('contact demo form validates and never posts', async ({ page }) => {
 test('motion: counters animate and reduced motion shows final values', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
-  await page.goto('http://localhost:4322/muhailib-industrial-redesign/ar/');
+  await page.goto('http://localhost:' + (process.env.PW_PORT || '4322') + '/muhailib-industrial-redesign/ar/');
   await page.locator('.stats').scrollIntoViewIfNeeded();
   await expect(page.locator('.counter').nth(1)).toHaveText('2,500,000');
   const fade = await page.locator('.fade-up').first().evaluate((e) => getComputedStyle(e).opacity);

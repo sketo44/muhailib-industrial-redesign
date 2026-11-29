@@ -82,17 +82,17 @@ const partners = [
           <p class="eyebrow">{ar ? 'أرقام منشورة رسميًا' : 'Officially published figures'}</p>
           <h2 id="stats-title" class="reveal-words mt-s">{ar ? 'حجم يُقاس بالأمتار المكعبة.' : 'Scale measured in cubic metres.'}</h2>
         </div>
-        <p class="dim" style="max-inline-size:44ch;font-size:var(--fs-small)">{ar ? 'كل رقم هنا منقول كما ورد في الموقع الرسمي أو الملف التعريفي، مع ذكر مصدره.' : 'Every figure here is reproduced as published on the official website or profile, with its source.'}</p>
+        <p class="dim" style="max-inline-size:44ch;font-size:var(--fs-small)">{ar ? 'الأرقام الأربعة الأولى منشورة في الموقع الرسمي أو الملف التعريفي، وعدد المصانع والكسارات محسوب مما ورد بالاسم.' : 'The first four figures are published on the official website or profile; plant and crusher counts are taken from those named individually.'} <a class="link-line" href={url(lang, '/sources/')}>{t(ui.nav.sources, lang)}</a></p>
       </div>
       <div class="stats">
         {stats.map((s) => (
           <div class="stat">
-            <span class="stat__src">{s.src}</span>
-            <div class="stat__v num">{s.prefix && <span>{s.prefix}</span>}<span class="counter" data-to={s.value} data-format={s.format}>{s.format === 'year' ? s.value : new Intl.NumberFormat('en-US').format(s.value)}</span>{s.suffix && <span class="unit">{s.suffix.trim()}</span>}</div>
+            <div class="stat__v num"><span class="counter" data-to={s.value} data-format={s.format}>{s.format === 'year' ? s.value : new Intl.NumberFormat('en-US').format(s.value)}</span>{s.suffix && <span class="unit">{s.suffix}</span>}</div>
             <p class="stat__k">{t(s.label, lang)}</p>
           </div>
         ))}
       </div>
+      <p class="note mt-m">{ar ? 'يذكر إنفوجرافيك منشور في الموقع الرسمي 15 مصنعًا و6 كسارات، بينما ورد بالاسم 12 مصنعًا و7 كسارات. اعتمدنا القوائم المسمّاة لحين تأكيد المجموعة للرقم النهائي.' : 'An infographic on the official site states 15 plants and 6 crushers, while 12 plants and 7 crushers are named individually. The named lists are used until the group confirms the final figure.'}</p>
     </div>
   </section>
 
@@ -125,7 +125,7 @@ const partners = [
       <div class="head-row">
         <div>
           <p class="eyebrow">{t(ui.nav.factories, lang)}</p>
-          <h2 id="atlas-title" class="reveal-words mt-s">{ar ? 'حضور في ست مناطق، وطريق مختصر إلى موقعك.' : 'Six regions. A shorter road to your site.'}</h2>
+          <h2 id="atlas-title" class="reveal-words mt-s">{ar ? 'مصانع في خمس مناطق، وكسارات تصل إلى حائل.' : 'Plants in five regions, crushers reaching Ha’il.'}</h2>
         </div>
         <p class="dim" style="max-inline-size:46ch;font-size:var(--fs-small)">{ar ? 'مرّر فوق المنطقة لمعرفة عدد المصانع، واضغط لعرض المصانع وأرقام التواصل. قرّب بعجلة الفأرة أو بإصبعين على الجوال.' : 'Hover a region for its plant count; click to list plants and contacts. Zoom with the wheel or two fingers on mobile.'}</p>
       </div>
@@ -157,7 +157,7 @@ const partners = [
           ))}
         </ol>
       </div>
-      <p class="credit mt-m">{ar ? 'المصدر: الموقع الرسمي (almuhailibgroup.com.sa) والملف التعريفي للمجموعة.' : 'Source: official website (almuhailibgroup.com.sa) and the group profile.'}</p>
+      <p class="credit mt-m"><a class="link-line" href={url(lang, '/sources/')}>{t(ui.nav.sources, lang)}</a></p>
     </div>
   </section>
 

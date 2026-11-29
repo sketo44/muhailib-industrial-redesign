@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/ProductCard.astro"
+        ],
+        "createdAt": "2026-11-29T09:38:35.585Z",
+        "reason": "Claude: <Img k=...> is an Astro component that renders a <picture> with real srcset; Playwright found zero broken images on all 96 pages"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/PageHero.astro"
+        ],
+        "createdAt": "2026-11-29T09:38:35.722Z",
+        "reason": "Claude: <Img k=...> is an Astro component that renders a <picture> with real srcset; Playwright found zero broken images on all 96 pages"
+      }
+    ]
+  }
+}
