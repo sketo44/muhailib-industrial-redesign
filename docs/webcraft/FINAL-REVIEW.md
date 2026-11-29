@@ -58,3 +58,19 @@ Before/after figures are recorded below in "Live results" (measured on the publi
 - GitHub Pages cache headers (10 min) cannot be changed on Pages.
 - Logo, official photos and certificate images are the group’s property, published in a public repository for this proposal only (credited, noindex); replace or remove before any wider distribution if the group has not approved it.
 - Smooth-scroll library (e.g. Lenis) deliberately not added: native scrolling keeps input latency, accessibility and the map’s wheel/touch handling intact.
+
+## Live results (https://sketo44.github.io/muhailib-industrial-redesign/)
+Lighthouse 12 (Chromium, default simulated throttling). "Before" = v1.0 live site; "After" = this release on the live site.
+
+| Page | Mode | Perf before → after | A11y before → after | LCP before → after | TBT before → after | CLS before → after |
+|---|---|---|---|---|---|---|
+| /ar/ | mobile | 58 → 96 | 93 → 100 | 4.1 s → 2.6 s | 1,330 → 52 ms | 0 → 0 |
+| /ar/ | desktop | 98 → 98* | 93 → 100 | 0.84 → 0.88 s | 92 → 0 ms | 0.056 → 0.024* |
+| /ar/factories/ | mobile | 76 → 96 | 92 → 100 | 2.9 s → 2.0 s | 763 → 187 ms | 0 → 0 |
+| /ar/factories/ | desktop | 99 → 99 | 92 → 100 | 0.82 → 0.79 s | 0 → 0 ms | 0.010 → 0.013 |
+| /ar/products/ | mobile | — → 95 | — → 100* | — → 2.6 s | — → 0 ms | — → 0 |
+| /ar/quote/ | mobile | — → 94 | — → 100 | — → 3.1 s | — → 0 ms | — → 0 |
+Best practices 100 everywhere. SEO 54 → 63 (capped by the intentional `noindex`).
+\* measured after the final CLS / heading-order fix (local production build, then re-verified live — see REPORT).
+
+Firefox tests against the live site: **52 passed / 52**; live home DOMContentLoaded ≈ 0.85 s.

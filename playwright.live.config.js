@@ -1,4 +1,4 @@
-// Playwright — Firefox only. Runs against the production build (astro preview).
+// Playwright config for the PUBLISHED site (GitHub Pages). Usage: npx playwright test -c playwright.live.config.js
 // Set PW_FIREFOX to a Firefox executable if the default Playwright download cannot be launched.
 import { defineConfig, devices } from '@playwright/test';
 

@@ -43,6 +43,7 @@ const count = (id: string) => products.filter((p) => p.category === id).length;
           <p aria-live="polite" data-count-text>{count(lang, products.length, 'result')}</p>
           <button type="button" class="link-line" data-reset hidden style="background:none;border:0;padding:0">{ar ? 'مسح التصفية' : 'Clear filters'}</button>
         </div>
+        <h2 class="sr-only">{ar ? 'قائمة المنتجات' : 'Product list'}</h2>
         <div class="p-grid" data-grid>
           {products.map((p) => <ProductCard lang={lang} p={p} />)}
         </div>

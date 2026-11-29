@@ -758,7 +758,8 @@ table.data th, table.data td { padding: 12px 14px; text-align: start; border-blo
 table.data th { font-weight: 600; color: var(--fog); background: rgba(255,255,255,.03); }
 table.data td.ltr { direction: ltr; text-align: end; white-space: nowrap; }
 html[dir='ltr'] table.data td.ltr { text-align: start; }
-.hero__media { will-change: transform; inset-block: -6% 0; }
+.hero__media { will-change: transform; inset: 0; }
+.hero__media img { transform: scale(1.12); transform-origin: 50% 100%; }
 /* quote drawer rows */
 .q-item { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: start; }
 .q-item img, .q-plate { inline-size: 56px; block-size: 56px; object-fit: cover; border-radius: var(--r-1); }

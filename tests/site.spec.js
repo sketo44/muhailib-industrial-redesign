@@ -53,7 +53,7 @@ test.describe('every page', () => {
       for (const m of html.matchAll(/srcset="([^"]+)"/g)) m[1].split(',').forEach((s) => { const u = s.trim().split(' ')[0]; if (u.startsWith(base)) targets.add(u); });
     }
     const bad = [];
-    for (const u of targets) { const r = await request.get('http://localhost:' + (process.env.PW_PORT || '4322') + '' + u); if (r.status() !== 200) bad.push(`${r.status()} ${u}`); }
+    for (const u of targets) { const r = await request.get(new URL(u, test.info().project.use.baseURL).href); if (r.status() !== 200) bad.push(`${r.status()} ${u}`); }
     expect(bad, bad.join('\n')).toEqual([]);
     expect(targets.size).toBeGreaterThan(100);
   });
@@ -161,7 +161,7 @@ test('product page: lightbox zoom and quote CTA', async ({ page }) => {
 
 test('RFQ: validation, plant suggestion, review and hold-to-confirm', async ({ page }) => {
   const requests = [];
-  page.on('request', (r) => { if (!r.url().startsWith('http://localhost:' + (process.env.PW_PORT || '4322') + '')) requests.push(r.url()); });
+  page.on('request', (r) => { if (!r.url().startsWith(new URL(test.info().project.use.baseURL).origin)) requests.push(r.url()); });
   await page.goto('en/quote/');
   await expect(page.locator('[data-rfq][data-ready]')).toHaveCount(1);
   const next = page.locator('[data-next]');
@@ -229,9 +229,9 @@ test('contact demo form validates and never posts', async ({ page }) => {
 });
 
 test('motion: counters animate and reduced motion shows final values', async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
+  const ctx = await browser.newContext({ baseURL: test.info().project.use.baseURL, reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
-  await page.goto('http://localhost:' + (process.env.PW_PORT || '4322') + '/muhailib-industrial-redesign/ar/');
+  await page.goto('ar/');
   await page.locator('.stats').scrollIntoViewIfNeeded();
   await expect(page.locator('.counter').nth(1)).toHaveText('2,500,000');
   const fade = await page.locator('.fade-up').first().evaluate((e) => getComputedStyle(e).opacity);

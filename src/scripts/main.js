@@ -281,7 +281,7 @@ if (motionOK()) {
       gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
     });
     const heroMedia = $('.hero__media');
-    if (heroMedia) gsap.to(heroMedia, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 } });
+    if (heroMedia) gsap.to(heroMedia, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 } });
   }
   $$('.datum[data-draw]').forEach((d) => gsap.fromTo(d, { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: d, start: 'top 90%', end: 'top 40%', scrub: true } }));
   const bar = $('.timeline .bar');

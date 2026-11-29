@@ -44,9 +44,9 @@ test('map data: every plant pin lies inside its stated region polygon', async ()
 const widths = [360, 390, 430, 768, 1024, 1440, 1920];
 for (const w of widths) {
   test(`responsive ${w}px: no overflow, nav usable, key pages`, async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: w < 800 ? 820 : 900 }, hasTouch: w < 800 });
+    const ctx = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: w, height: w < 800 ? 820 : 900 }, hasTouch: w < 800 });
     const page = await ctx.newPage();
-    const base = 'http://localhost:' + (process.env.PW_PORT || '4322') + '/muhailib-industrial-redesign/';
+    const base = '';
     for (const p of ['ar/', 'en/', 'ar/factories/', 'ar/products/', 'ar/quote/', 'ar/sources/', 'en/products/interlock/']) {
       await page.goto(base + p);
       const r = await page.evaluate(() => {
