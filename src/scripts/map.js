@@ -95,7 +95,7 @@ function init(atlas) {
       if (iso === 'overview') animateTo({ ...FULL });
       else { const r = svg.querySelector(`.region[data-iso="${iso}"]`); if (r) animateTo(fitBox(r.dataset.bbox.split(',').map(Number))); }
     }
-    if (focusPanel) shown?.querySelector('h3')?.focus({ preventScroll: true });
+    if (focusPanel) shown?.querySelector('.atlas__h')?.focus({ preventScroll: true });
     if (narrow.matches && iso !== 'overview') panel.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
   }
   atlas.addEventListener('click', (e) => {
@@ -234,7 +234,8 @@ function init(atlas) {
   const m = location.hash.match(/region=(SA-\d\d)/);
   paint();
   if (m) select(m[1]);
-  else if (!reduce.matches) {
+  // Entrance only on desktop-class devices: on phones the SVG repaint costs more than it adds.
+  else if (!reduce.matches && matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth >= 1000) {
     const outline = svg.querySelector('.country');
     const len = outline.getTotalLength?.() || 4000;
     const regionsEls = $$('.region', svg);

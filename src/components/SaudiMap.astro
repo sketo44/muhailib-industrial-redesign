@@ -80,7 +80,7 @@ const nudge: Record<string, [number, number]> = { 'SA-05': [-6, -34], 'SA-01': [
     <section data-region-panel="overview">
       <header>
         <p class="eyebrow">{ar ? 'شبكة الإنتاج' : 'Production network'}</p>
-        <h3 class="mt-s" tabindex="-1">{ar ? 'اختر منطقة لعرض مصانعها' : 'Select a region to see its plants'}</h3>
+        <h2 class="atlas__h mt-s" tabindex="-1">{ar ? 'اختر منطقة لعرض مصانعها' : 'Select a region to see its plants'}</h2>
         <p class="dim mt-s" style="font-size:var(--fs-small)">{ar ? `${count(lang, factories.length, 'plant')} و${count(lang, crushers.length, 'crusher')} وردت بالاسم في المصادر الرسمية.` : `${count(lang, factories.length, 'plant')} and ${count(lang, crushers.length, 'crusher')} are named in the official sources.`}</p>
       </header>
       <div class="scroll">
@@ -90,12 +90,12 @@ const nudge: Record<string, [number, number]> = { 'SA-05': [-6, -34], 'SA-01': [
           ))}
         </ul>
         <div class="fac">
-          <h4>{t(headOffice.name, lang)}</h4>
+          <h3>{t(headOffice.name, lang)}</h3>
           <p class="addr">{t(headOffice.address, lang)}</p>
           <div class="phones"><a class="phone-link" href="tel:+966573797615"><Icon name="phone" />+966 57 379 7615</a><a class="phone-link" href={headOffice.maps} target="_blank" rel="noopener"><Icon name="pin" />{t(ui.openMaps, lang)}</a></div>
         </div>
         {crushers.filter((c) => !c.region).map((c) => (
-          <div class="fac"><h4>{t(c.name, lang)}</h4><p class="addr">{ar ? 'لم تُحدَّد المنطقة الإدارية في المصدر' : 'Administrative region not stated in the source'}</p><div class="phones"><a class="phone-link" href={`tel:${c.phones[0].number}`}><Icon name="phone" />{c.phones[0].number}</a></div></div>
+          <div class="fac"><h3>{t(c.name, lang)}</h3><p class="addr">{ar ? 'لم تُحدَّد المنطقة الإدارية في المصدر' : 'Administrative region not stated in the source'}</p><div class="phones"><a class="phone-link" href={`tel:${c.phones[0].number}`}><Icon name="phone" />{c.phones[0].number}</a></div></div>
         ))}
       </div>
     </section>
@@ -103,7 +103,7 @@ const nudge: Record<string, [number, number]> = { 'SA-05': [-6, -34], 'SA-01': [
       <section data-region-panel={iso} hidden>
         <header>
           <button type="button" class="panel-back" data-select-region="overview"><Icon name="back" />{ar ? 'كل المناطق' : 'All regions'}</button>
-          <h3 tabindex="-1">{t(regionMeta[iso], lang)}</h3>
+          <h2 class="atlas__h" tabindex="-1">{t(regionMeta[iso], lang)}</h2>
           <p class="dim" style="font-size:var(--fs-small)">{summary(iso)}</p>
         </header>
         <div class="scroll">
@@ -144,7 +144,7 @@ const nudge: Record<string, [number, number]> = { 'SA-05': [-6, -34], 'SA-01': [
           })}
           {crBy(iso).map((c) => (
             <article class="fac">
-              <h4>{t(c.name, lang)}</h4>
+              <h3>{t(c.name, lang)}</h3>
               <div class="meta"><span class="tag">{ar ? 'كسارة' : 'Crusher'}</span><span class="tag">{t(ui.noPin, lang)}</span></div>
               <div class="phones">{c.phones.map((p) => <a class="phone-link" href={`tel:${p.number}`}><Icon name="phone" />{p.number}</a>)}</div>
             </article>

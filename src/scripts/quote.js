@@ -111,7 +111,7 @@ if (form) {
     plantsBox.append(head, mk('sales', S.salesDecide, ''));
     list.forEach((p) => plantsBox.append(mk(p.slug, p.n, p.rn)));
     setVal('plant', keep && [...plantsBox.querySelectorAll('input')].some((i) => i.value === keep) ? keep : 'sales');
-    if (!reduce) gsap.from(plantsBox.children, { opacity: 0, y: 8, stagger: 0.035, duration: 0.35 });
+    if (!reduce) gsap.from(plantsBox.children, { opacity: 0, stagger: 0.03, duration: 0.3 });
   }
   F('city').addEventListener('change', () => { renderPlants(); setErr('city', ''); save(); });
   const chars = form.querySelector('[data-chars]');

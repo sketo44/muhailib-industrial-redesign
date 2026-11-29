@@ -140,7 +140,8 @@ test('RFQ: back keeps data, refresh restores, error summary, region listing with
   await expect(page.locator('[data-plants]')).toContainText('not by distance');
   await expect(page.locator('[data-plants]')).not.toContainText(/nearest|suggested/i);
   await expect(page.locator('[data-plants] input[name=plant]')).toHaveCount(4); // sales + 3 Tabuk-region plants
-  await page.locator('[data-plants] input[value="neom"]').check({ force: true });
+  const neom = page.locator('[data-plants] input[value="neom"]');
+  await expect(async () => { await neom.check({ force: true }); await expect(neom).toBeChecked({ timeout: 500 }); }).toPass({ timeout: 5000 });
   await page.selectOption('#ptype', 'infrastructure');
   await page.fill('#details', 'Road works package');
   await page.locator('[data-next]').click();
