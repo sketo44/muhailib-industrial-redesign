@@ -35,3 +35,9 @@ Official logo/photos/certificates are the group's property, used only to present
 
 ## Recommended next steps
 Confirm plant list, numbers and coordinates; supply high-resolution project photos and certificate PDFs; publish product dimensions/grades; connect the RFQ to a CRM/email endpoint; run an axe/Lighthouse pass on the hosting environment.
+
+## Deployment (verified 2026-11-29)
+- Repository: https://github.com/sketo44/muhailib-industrial-redesign (public)
+- Live site: https://sketo44.github.io/muhailib-industrial-redesign/ (GitHub Actions → GitHub Pages)
+- The same 24 Firefox tests were re-run against the live URL: **24 passed**; live home page DOMContentLoaded ≈ 0.9 s, ≈ 0.56–0.73 MB transferred.
+- Indexing: every page has `noindex, nofollow`; `robots.txt` disallows all. Note that GitHub Pages is public — anyone with the link can open it.
